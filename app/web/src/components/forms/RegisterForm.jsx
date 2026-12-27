@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FiActivity, FiUser, FiMail, FiLock, FiArrowRight, FiEye, FiEyeOff, FiShieldCheck } from "react-icons/fi";
+import { FiActivity, FiUser, FiMail, FiLock, FiArrowRight, FiEye, FiEyeOff, FiShield } from "react-icons/fi";
 import mainConfig from "../../config/main.config";
 
 export default function RegisterForm() {
@@ -56,7 +56,7 @@ export default function RegisterForm() {
             <h1>Votre espace santé commence ici.</h1>
             <p>Créez votre compte en quelques instants avec votre nom, votre e-mail et un mot de passe.</p>
           </div>
-          <div className="auth-trust"><FiShieldCheck /><span>Un compte personnel pour vos futurs services de santé.</span></div>
+          <div className="auth-trust"><FiShield /><span>Un compte personnel pour vos futurs services de santé.</span></div>
           <div className="auth-brand-decoration" />
         </div>
         <div className="auth-form-panel">

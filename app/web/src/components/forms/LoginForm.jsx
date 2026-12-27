@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { FiActivity, FiMail, FiLock, FiArrowRight, FiEye, FiEyeOff, FiShieldCheck } from "react-icons/fi";
+import { FiActivity, FiMail, FiLock, FiArrowRight, FiEye, FiEyeOff, FiShield } from "react-icons/fi";
 import mainConfig from "../../config/main.config";
 
 export default function LoginForm() {
@@ -50,7 +50,7 @@ export default function LoginForm() {
             <h1>La santé connectée, plus simplement.</h1>
             <p>Retrouvez vos services de santé dans un espace clair, sécurisé et facile à utiliser.</p>
           </div>
-          <div className="auth-trust"><FiShieldCheck /><span>Vos informations personnelles sont protégées.</span></div>
+          <div className="auth-trust"><FiShield /><span>Vos informations personnelles sont protégées.</span></div>
           <div className="auth-brand-decoration" />
         </div>
         <div className="auth-form-panel">
