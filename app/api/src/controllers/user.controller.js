@@ -1,201 +1,130 @@
-/**
- * @license
- * Copyright 2024 William Masivi, sofia and Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 import userSchema from "../models/user.model.js";
-import isValidEmail from '../utils/isValidEmail.js';
-import isValidInput from '../utils/isValidInput.js';
-import mainConfig from "../config/config.js";
-import isValidPassword from '../utils/isValidPassword.js';
-import jwt from 'jsonwebtoken';
 import { encryptPassword } from "../models/user.model.js";
-import client from "../client.js";
+import mainConfig from "../config/config.js";
+import jwt from "jsonwebtoken";
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function publicUser(user) {
+  return {
+    userId: user.userId,
+    userName: user.userName,
+    userEmail: user.userEmail,
+    role: user.role,
+    created: user.created,
+  };
+}
 
 export default class UserController {
-   static async create(req, res) {
-      /*
-     ===================================================================================
-     CREATE A NEW USER | REGISTER USER
-     ===================================================================================
-     */
-      const { userEmail, userPassword, userName } = req.body;
-      try {
-         if (!isValidEmail(userEmail)) {
-            res.status(400).json({ message: 'Invalid email adress' });
-            return;
-         }
-         if (!isValidInput(userName)) {
-            res.status(400).json({ message: 'Enter a name' });
-            return;
-         }
-         // if (!isValidPassword(userPassword)) {
-         //    res.status(400).json({ message: 'The password must be at least 6 characters long, must contain at least one letter, must contain at least one number and must not be an empty string' });
-         //    return;
-         // }
-         /**
-          * hash password in order to store it in the data
-          * warning: Don't store plain text into a database
-          */
-         const hashPassword = await encryptPassword(userPassword);
-         const user = await userSchema.create({
-            data: { userEmail, userPassword: hashPassword, userName },
-         });
-         const token = jwt.sign({ userId: user.userId }, mainConfig.jwtSecret);
-         // const delaisExpirationCookie = new Date().getMilliseconds() + 9999999; I cannot extend times as I want
-         res.cookie('accesstoken', token, { expires: new Date() });
-         res.status(201).json({
-            status: "created",
-            message: "Registration successful",
-            data: {
-               accessToken: token,
-               userId: user.userId,
-               userName: user.userName,
-               userEmail: user.userEmail
-            }
-         });
-      } catch (error) {
-         res.status(400).json({
-            status: "Bad request",
-            message: "Registration unsuccessful",
-            statusCode: 400,
-            error: error.message
-         });
-      } finally {
-         await client.$disconnect();
+  static async create(req, res) {
+    const userName = String(req.body?.userName || "").trim();
+    const userEmail = String(req.body?.userEmail || "").trim().toLowerCase();
+    const userPassword = req.body?.userPassword;
+
+    if (userName.length < 2 || userName.length > 80) {
+      return res.status(400).json({ message: "Votre nom doit contenir entre 2 et 80 caractères." });
+    }
+    if (!emailPattern.test(userEmail) || userEmail.length > 254) {
+      return res.status(400).json({ message: "Saisissez une adresse e-mail valide." });
+    }
+    if (typeof userPassword !== "string" || userPassword.length < 8 || userPassword.length > 72) {
+      return res.status(400).json({ message: "Choisissez un mot de passe d'au moins 8 caractères." });
+    }
+    if (!mainConfig.jwtSecret || mainConfig.jwtSecret.length < 32) {
+      return res.status(503).json({ message: "La création de compte n'est pas encore configurée." });
+    }
+
+    try {
+      const existingUser = await userSchema.findUnique({ where: { userEmail } });
+      if (existingUser) {
+        return res.status(409).json({ message: "Un compte existe déjà avec cette adresse e-mail." });
       }
 
-   }
+      const hashedPassword = await encryptPassword(userPassword);
+      const user = await userSchema.create({
+        data: { userName, userEmail, userPassword: hashedPassword },
+      });
+      const accessToken = jwt.sign(
+        { userId: user.userId },
+        mainConfig.jwtSecret,
+        { expiresIn: mainConfig.tokenExpiresIn }
+      );
 
-   static async list(_, res) {
-      /*
-      ===================================================================================
-      GET ALL USERS
-      ===================================================================================
-      */
-      try {
-         const allUsers = await userSchema.findMany({
-            select: {
-               userId: true,
-               userName: true,
-               userEmail: true,
-               created: true,
-               updated: true
-            }
-         });
-         if (!allUsers) {
-            res.send('cannot retrieve all users!');
-            return;
-         }
-         res.status(200).json({
-            status: "OK",
-            message: 'retrieve all users succesfully',
-            users: allUsers,
-         });
-      } catch (error) {
-         res.status(400).json({
-            status: "Bad request",
-            message: "failed to retrieve all users",
-            statusCode: 400,
-            error: error.message
-         });
-      } finally {
-         await client.$disconnect();
+      return res.status(201).json({
+        message: "Votre compte Daily Health a été créé.",
+        data: { accessToken, ...publicUser(user) },
+      });
+    } catch (error) {
+      if (error.code === "P2002") {
+        return res.status(409).json({ message: "Un compte existe déjà avec cette adresse e-mail." });
       }
-   }
+      return res.status(500).json({ message: "La création du compte a échoué. Réessayez." });
+    }
+  }
 
-   static async userById(req, res, next, userId) {
-      /*
-      ===================================================================================
-      GET A SPECIFIC USER BY ID
-      ===================================================================================
-      */
-      try {
-         const user = await userSchema.findUnique({
-            where: {
-               userId: userId
-            }
-         });
-         if (!user) {
-            res.status(400).json('user not found!');
-            return;
-         }
-         req.profile = user;
-         next();
-      } catch (error) {
-         res.status(400).json({
-            statusCode: 400,
-            message: 'Could not retrieve user',
-            error: error.message
-         });
-      } finally {
-         await client.$disconnect();
+  static async list(_, res) {
+    try {
+      const users = await userSchema.findMany({
+        select: { userId: true, userName: true, userEmail: true, created: true, role: true },
+      });
+      return res.status(200).json({ users });
+    } catch {
+      return res.status(500).json({ message: "Impossible de récupérer les comptes." });
+    }
+  }
+
+  static async userById(req, res, next, userId) {
+    try {
+      const user = await userSchema.findUnique({ where: { userId } });
+      if (!user) return res.status(404).json({ message: "Compte introuvable." });
+      req.profile = user;
+      return next();
+    } catch {
+      return res.status(500).json({ message: "Impossible de récupérer ce compte." });
+    }
+  }
+
+  static read(req, res) {
+    return res.status(200).json({ user: publicUser(req.profile) });
+  }
+
+  static async update(req, res) {
+    const data = {};
+    if (typeof req.body?.userName === "string") {
+      const name = req.body.userName.trim();
+      if (name.length < 2 || name.length > 80) {
+        return res.status(400).json({ message: "Nom invalide." });
       }
-   }
-
-   static read(req, res) {
-      req.profile.role = null;
-      req.profile.userPassword = null;
-      res.send(req.profile);
-   }
-
-   static async update(req, res) {
-      const { userName, userEmail, userPassword } = req.body;
-      try {
-         let user = req.profile;
-         const id = user.userId;
-         await userSchema.update({
-            where: {
-               userId: id
-            },
-            data: {
-               userName: userName,
-               userEmail: userEmail,
-               userPassword: userPassword,
-               // updated: Date.now().toLocaleString() how to handle date errors in my code
-            }
-         })
-         user.userPassword = null;
-         user.role = null;
-         res.json(user);
-      } catch (error) {
-         res.status(400).json({
-            status: 'Bad request',
-            message: 'Failed to update user information',
-            statusCode: 400,
-            error: error.message
-         });
+      data.userName = name;
+    }
+    if (typeof req.body?.userEmail === "string") {
+      const email = req.body.userEmail.trim().toLowerCase();
+      if (!emailPattern.test(email)) return res.status(400).json({ message: "Adresse e-mail invalide." });
+      data.userEmail = email;
+    }
+    if (typeof req.body?.userPassword === "string" && req.body.userPassword.length) {
+      if (req.body.userPassword.length < 8 || req.body.userPassword.length > 72) {
+        return res.status(400).json({ message: "Le mot de passe doit contenir au moins 8 caractères." });
       }
-   }
+      data.userPassword = await encryptPassword(req.body.userPassword);
+    }
+    if (!Object.keys(data).length) return res.status(400).json({ message: "Aucune modification fournie." });
 
-   static async remove(req, res) {
-      try {
-         const user = req.profile;
-         await userSchema.delete({
-            where: {
-               userId: user.userId
-            }
-         });
-         user.userPassword = undefined;
-         user.role = null;
-         res.json(user);
-      } catch (error) {
-         res.status(400).json({
-            statusCode: 400,
-            message: 'Failed to delete!',
-            error: error.message
-         })
-      }
-   }
+    try {
+      const updated = await userSchema.update({ where: { userId: req.profile.userId }, data });
+      return res.status(200).json({ user: publicUser(updated) });
+    } catch (error) {
+      if (error.code === "P2002") return res.status(409).json({ message: "Cette adresse e-mail est déjà utilisée." });
+      return res.status(500).json({ message: "La mise à jour a échoué." });
+    }
+  }
+
+  static async remove(req, res) {
+    try {
+      await userSchema.delete({ where: { userId: req.profile.userId } });
+      return res.status(204).send();
+    } catch {
+      return res.status(500).json({ message: "La suppression du compte a échoué." });
+    }
+  }
 }

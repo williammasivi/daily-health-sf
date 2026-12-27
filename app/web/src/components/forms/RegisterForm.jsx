@@ -1,118 +1,81 @@
-import { Link, useNavigate } from 'react-router-dom';
-import registerImage from '/signin-image.webp';
-import { FaUserTag, FaMailBulk, FaEye } from 'react-icons/fa';
-import { useForm } from 'react-hook-form';
-import axios from 'axios';
-import mainConfig from '../../config/main.config';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { FiActivity, FiUser, FiMail, FiLock, FiArrowRight, FiEye, FiEyeOff, FiShieldCheck } from "react-icons/fi";
+import mainConfig from "../../config/main.config";
 
 export default function RegisterForm() {
   const navigate = useNavigate();
-  const { register, handleSubmit } = useForm();
-  const onSubmit = async (data) => {
-    localStorage.clear();
-    sessionStorage.clear();
-    try {
-      const { email, name, password } = data;
-      if (!email || !name || !password) {
-        toast.error("All fields are required!");
-      }
-      const resp = await axios.post(`${mainConfig.BACKEND_URL}/api/users`, { userEmail: email, userPassword: password, userName: name });
-      if (resp.status == '201') {
-        localStorage.setItem('token', await resp.data.data.accessToken);
-        localStorage.setItem('id', await resp.data.data.userId);
-        sessionStorage.setItem('token', await resp.data.data.accessToken);
-        sessionStorage.setItem('id', await resp.data.data.userId);
-        toast.success("Account created sucessfully!");
-        setTimeout(() => {
-          navigate('/');
-        }, 3000)
-      } else {
-        toast.info("Unable to create an account!");
-        return;
-      }
-    } catch (error) {
-      toast.error("Failed to create a user!");
+  const [userName, setUserName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [userPassword, setUserPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    if (userName.trim().length < 2) {
+      setError("Veuillez saisir votre nom.");
+      return;
     }
-  }
+    if (userPassword.length < 8) {
+      setError("Votre mot de passe doit contenir au moins 8 caractères.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const baseUrl = mainConfig.BACKEND_URL.replace(/\/$/, "");
+      const response = await axios.post(`${baseUrl}/api/users`, {
+        userName: userName.trim(),
+        userEmail: userEmail.trim().toLowerCase(),
+        userPassword,
+      });
+      const { accessToken, userId, userName: name, userEmail: email } = response.data.data;
+      localStorage.setItem("token", accessToken);
+      localStorage.setItem("id", userId);
+      localStorage.setItem("userName", name);
+      localStorage.setItem("userEmail", email);
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || "La création du compte est impossible pour le moment.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="bg-white md:h-screen">
-      <div class="grid md:grid-cols-2 items-center gap-8 h-full">
-        <div class="max-md:order-1 p-4 bg-gray-50 h-full">
-          <img src={registerImage} class="lg:max-w-[90%] w-full h-full object-contain block mx-auto" alt="login-image" />
+    <main className="auth-screen">
+      <section className="auth-card auth-card-register">
+        <div className="auth-brand-panel">
+          <div className="auth-brand"><span className="auth-brand-icon"><FiActivity /></span><span>daily health<small>HEALTHCARE ECOSYSTEM</small></span></div>
+          <div className="auth-brand-message">
+            <span className="auth-kicker">BIENVENUE DANS L'ÉCOSYSTÈME</span>
+            <h1>Votre espace santé commence ici.</h1>
+            <p>Créez votre compte en quelques instants avec votre nom, votre e-mail et un mot de passe.</p>
+          </div>
+          <div className="auth-trust"><FiShieldCheck /><span>Un compte personnel pour vos futurs services de santé.</span></div>
+          <div className="auth-brand-decoration" />
         </div>
-
-        <div class="flex items-center p-6 h-full w-full">
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            class="max-w-lg w-full mx-auto">
-            <div class="mb-12">
-              <h3 class="text-blue-500 md:text-3xl text-2xl font-extrabold max-md:text-center">Create an account</h3>
-            </div>
-
-            <div>
-              <label class="text-gray-800 text-xs block mb-2">Full Name</label>
-              <div class="relative flex items-center">
-                <input
-                  {...register('name', { required: true })}
-                  type="text"
-                  class="w-full bg-transparent text-sm border-b border-gray-300 focus:border-blue-500 px-2 py-3 outline-none"
-                  placeholder="Enter name" />
-                <FaUserTag size={24} fill="#bbb" stroke="#bbb" class="w-[18px] h-[18px] absolute right-2" />
-              </div>
-            </div>
-            <div class="mt-6">
-              <label class="text-gray-800 text-xs block mb-2">Email</label>
-              <div class="relative flex items-center">
-                <input
-                  {...register('email', { required: true })}
-                  type="text"
-                  class="w-full bg-transparent text-sm border-b border-gray-300 focus:border-blue-500 px-2 py-3 outline-none"
-                  placeholder="Enter email"
-                />
-                <FaMailBulk
-                  size={24}
-                  fill="#bbb"
-                  stroke="#bbb"
-                  class="w-[18px] h-[18px] absolute right-2"
-                />
-              </div>
-            </div>
-            <div class="mt-6">
-              <label class="text-gray-800 text-xs block mb-2">Password</label>
-              <div class="relative flex items-center">
-                <input
-                  {...register('password', { required: true })}
-                  type="password"
-                  class="w-full bg-transparent text-sm border-b border-gray-300 focus:border-blue-500 px-2 py-3 outline-none"
-                  placeholder="Enter password"
-                />
-                <FaEye
-                  size={24}
-                  fill="#bbb"
-                  stroke="#bbb"
-                  class="w-[18px] h-[18px] absolute right-2"
-                />
-              </div>
-            </div>
-            <div class="flex items-center mt-6">
-              <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 shrink-0 rounded" />
-              <label for="remember-me" class="ml-3 block text-sm text-gray-800">
-                I accept the <a href="javascript:void(0);" class="text-blue-500 font-semibold hover:underline ml-1">Terms and Conditions</a>
-              </label>
-            </div>
-
-            <div class="mt-12">
-              <button type="submit" class="w-full py-3 px-6 text-sm tracking-wider font-semibold rounded-md bg-blue-600 hover:bg-blue-700 text-white focus:outline-none">
-                Create an account
-              </button>
-              <p class="text-sm mt-6 text-gray-800">Already have an account? <Link to="/login" className="text-blue-500 font-semibold hover:underline ml-1">Login here</Link></p>
-            </div>
+        <div className="auth-form-panel">
+          <div className="auth-mobile-brand"><FiActivity /> daily health</div>
+          <div className="auth-form-heading"><span className="auth-kicker">INSCRIPTION GRATUITE</span><h2>Créer un compte</h2><p>Quelques informations suffisent pour commencer.</p></div>
+          <form className="auth-form" onSubmit={onSubmit}>
+            <label htmlFor="register-name">Nom complet</label>
+            <div className="auth-input-wrap"><FiUser /><input id="register-name" type="text" autoComplete="name" placeholder="Votre nom" value={userName} onChange={e => setUserName(e.target.value)} maxLength={80} required /></div>
+            <label htmlFor="register-email">Adresse e-mail</label>
+            <div className="auth-input-wrap"><FiMail /><input id="register-email" type="email" autoComplete="email" placeholder="vous@exemple.com" value={userEmail} onChange={e => setUserEmail(e.target.value)} maxLength={254} required /></div>
+            <label htmlFor="register-password">Mot de passe</label>
+            <div className="auth-input-wrap"><FiLock /><input id="register-password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="8 caractères minimum" value={userPassword} onChange={e => setUserPassword(e.target.value)} minLength={8} required /><button className="auth-eye" type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}>{showPassword ? <FiEyeOff /> : <FiEye />}</button></div>
+            {error && <div className="auth-error" role="alert">{error}</div>}
+            <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Création du compte…" : "Créer mon compte"} {!loading && <FiArrowRight />}</button>
           </form>
+          <p className="auth-switch">Vous avez déjà un compte ? <Link to="/login">Se connecter</Link></p>
+          <p className="auth-legal">Vos données de compte sont utilisées pour créer votre espace personnel.</p>
         </div>
-      </div>
-      <ToastContainer />
-    </div>
-  )
+      </section>
+    </main>
+  );
 }

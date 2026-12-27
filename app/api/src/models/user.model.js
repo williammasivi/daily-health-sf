@@ -1,47 +1,18 @@
-/**
- * @license
- * Copyright 2024 William Masivi, sofia and Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 import client from "../client.js";
-import bcrypt from 'bcrypt';
-const UserModel = client.user;
+import bcrypt from "bcrypt";
+
 const userSchema = client.user;
 
-// authenticate user with his password
-export async function authenticate(
-   plainText,
-   hashedPassword
-) {
-   const isAuth = await bcrypt.compare(plainText, hashedPassword);
-   return isAuth;
+export async function authenticate(plainText, hashedPassword) {
+  if (typeof plainText !== "string" || typeof hashedPassword !== "string") return false;
+  return bcrypt.compare(plainText, hashedPassword);
 }
-// generate a hashed password
+
 export async function encryptPassword(password) {
-   if (!password) return;
-   try {
-      const salt = Math.round(Math.random() * 10 + 5);
-      console.log(salt);
-      const hashed = await bcrypt.hash(password, salt);
-      return hashed;
-   } catch {
-      return '';
-   }
+  if (typeof password !== "string" || password.length < 8) {
+    throw new Error("Le mot de passe doit contenir au moins 8 caractères.");
+  }
+  return bcrypt.hash(password, 12);
 }
-export function makeSalt() {
-   // not working proprely it should return a random number to hashpassord according to the create time of password
-   const date = new Date();
-   // return Math.random(date.valueOf() * Math.random()) + ''
-}
+
 export default userSchema;
