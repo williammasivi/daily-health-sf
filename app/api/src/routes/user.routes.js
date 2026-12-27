@@ -13,6 +13,4 @@ router.route("/api/users/:userId")
   .put(UserController.update)
   .delete(UserController.remove);
 
-router.param("userId", UserController.userById);
-
 export default router;

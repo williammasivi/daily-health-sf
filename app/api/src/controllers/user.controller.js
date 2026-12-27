@@ -73,22 +73,24 @@ export default class UserController {
     }
   }
 
-  static async userById(req, res, next, userId) {
+  static async read(req, res) {
     try {
-      const user = await userSchema.findUnique({ where: { userId } });
+      const user = await userSchema.findUnique({ where: { userId: req.params.userId } });
       if (!user) return res.status(404).json({ message: "Compte introuvable." });
-      req.profile = user;
-      return next();
+      return res.status(200).json({ user: publicUser(user) });
     } catch {
       return res.status(500).json({ message: "Impossible de récupérer ce compte." });
     }
   }
 
-  static read(req, res) {
-    return res.status(200).json({ user: publicUser(req.profile) });
-  }
-
   static async update(req, res) {
+    let profile;
+    try {
+      profile = await userSchema.findUnique({ where: { userId: req.params.userId } });
+      if (!profile) return res.status(404).json({ message: "Compte introuvable." });
+    } catch {
+      return res.status(500).json({ message: "Impossible de récupérer ce compte." });
+    }
     const data = {};
     if (typeof req.body?.userName === "string") {
       const name = req.body.userName.trim();
@@ -111,7 +113,7 @@ export default class UserController {
     if (!Object.keys(data).length) return res.status(400).json({ message: "Aucune modification fournie." });
 
     try {
-      const updated = await userSchema.update({ where: { userId: req.profile.userId }, data });
+      const updated = await userSchema.update({ where: { userId: profile.userId }, data });
       return res.status(200).json({ user: publicUser(updated) });
     } catch (error) {
       if (error.code === "P2002") return res.status(409).json({ message: "Cette adresse e-mail est déjà utilisée." });
@@ -121,7 +123,9 @@ export default class UserController {
 
   static async remove(req, res) {
     try {
-      await userSchema.delete({ where: { userId: req.profile.userId } });
+      const profile = await userSchema.findUnique({ where: { userId: req.params.userId } });
+      if (!profile) return res.status(404).json({ message: "Compte introuvable." });
+      await userSchema.delete({ where: { userId: profile.userId } });
       return res.status(204).send();
     } catch {
       return res.status(500).json({ message: "La suppression du compte a échoué." });

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FiActivity, FiGrid, FiUsers, FiCalendar, FiFileText, FiMapPin, FiMessageCircle, FiSettings, FiSearch, FiBell, FiPlus, FiArrowUpRight, FiHeart, FiClock, FiChevronRight, FiMenu, FiX, FiShield, FiTrendingUp, FiClipboard } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
+import { FiActivity, FiGrid, FiUsers, FiCalendar, FiFileText, FiMapPin, FiMessageCircle, FiSettings, FiSearch, FiBell, FiPlus, FiArrowUpRight, FiHeart, FiClock, FiChevronRight, FiMenu, FiX, FiShield, FiTrendingUp, FiClipboard, FiLogOut } from 'react-icons/fi';
 
 const nav = [
   { label: 'Vue d’ensemble', icon: FiGrid, href: '/' },
@@ -19,6 +19,16 @@ const modules = [
 ];
 
 export default function Home() {
+  const navigate = useNavigate();
+  const displayName = localStorage.getItem('userName') || 'Utilisateur';
+  const initials = displayName.split(/\\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+  const logout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('id');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userEmail');
+    navigate('/login', { replace: true });
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState('Vue d’ensemble');
@@ -29,14 +39,14 @@ export default function Home() {
     <div className="dh-app">
       <aside className={`dh-sidebar ${menuOpen ? 'is-open' : ''}`}>
         <div className="dh-brand"><div className="dh-brand-mark"><FiActivity /></div><div><strong>daily health</strong><span>HEALTHCARE PLATFORM</span></div><button className="dh-close" onClick={() => setMenuOpen(false)} aria-label="Fermer le menu"><FiX /></button></div>
-        <div className="dh-workspace"><span className="dh-workspace-dot" /> Espace de démonstration <span className="dh-chevron">⌄</span></div>
+        <div className="dh-workspace"><span className="dh-workspace-dot" /> Espace personnel <span className="dh-chevron">⌄</span></div>
         <div className="dh-nav-label">ESPACE DE TRAVAIL</div>
         <nav className="dh-nav">{nav.map(item => <Link key={item.label} to={item.href} onClick={() => {setActive(item.label);setMenuOpen(false);}} className={active === item.label ? 'active' : ''}><item.icon /><span>{item.label}</span>{item.label === 'Daily Health AI' && <i className="dh-new">AI</i>}</Link>)}</nav>
-        <div className="dh-sidebar-bottom"><div className="dh-help"><div className="dh-help-icon"><FiShield /></div><strong>La santé, avec confiance.</strong><p>Une plateforme conçue pour accompagner les professionnels et les patients.</p></div><Link to="/settings" className="dh-settings"><FiSettings /> Paramètres</Link><div className="dh-profile"><div className="dh-avatar">WM</div><div><strong>Administrateur</strong><span>Compte de démonstration</span></div><span className="dh-more">•••</span></div></div>
+        <div className="dh-sidebar-bottom"><div className="dh-help"><div className="dh-help-icon"><FiShield /></div><strong>La santé, avec confiance.</strong><p>Une plateforme conçue pour accompagner les professionnels et les patients.</p></div><Link to="/settings" className="dh-settings"><FiSettings /> Paramètres</Link><div className="dh-profile"><div className="dh-avatar">{initials}</div><div><strong>{displayName}</strong><span>Compte personnel</span></div><button className="dh-logout" onClick={logout} title="Se déconnecter" aria-label="Se déconnecter"><FiLogOut /></button></div></div>
       </aside>
       {menuOpen && <button className="dh-overlay" onClick={() => setMenuOpen(false)} aria-label="Fermer le menu" />}
       <main className="dh-main">
-        <header className="dh-topbar"><button className="dh-menu" onClick={() => setMenuOpen(true)} aria-label="Ouvrir le menu"><FiMenu /></button><div className="dh-breadcrumb">Espace de travail <FiChevronRight /> <strong>Vue d’ensemble</strong></div><div className="dh-top-actions"><div className="dh-search"><FiSearch /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher un module..." /></div><button className="dh-icon-btn" aria-label="Notifications"><FiBell /><i /></button><div className="dh-top-avatar">WM</div></div></header>
+        <header className="dh-topbar"><button className="dh-menu" onClick={() => setMenuOpen(true)} aria-label="Ouvrir le menu"><FiMenu /></button><div className="dh-breadcrumb">Espace de travail <FiChevronRight /> <strong>Vue d’ensemble</strong></div><div className="dh-top-actions"><div className="dh-search"><FiSearch /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher un module..." /></div><button className="dh-icon-btn" aria-label="Notifications"><FiBell /><i /></button><div className="dh-top-avatar">{initials}</div></div></header>
         <div className="dh-content">
           <div className="dh-welcome-row"><div><div className="dh-eyebrow"><span className="dh-live-dot" /> PLATEFORME DE SANTÉ INTÉGRÉE</div><h1>Bonjour, bienvenue sur <span>Daily Health.</span></h1><p>Un espace central pour organiser les soins, les équipes et le parcours patient.</p></div><button className="dh-primary" onClick={() => setShowNotice(true)}><FiPlus /> Nouveau patient</button></div>
           {showNotice && <section className="dh-notice"><div className="dh-notice-icon"><FiShield /></div><div><strong>Environnement de démonstration</strong><p>Les chiffres et profils affichés ci-dessous sont fictifs. Aucun dossier patient réel n’est utilisé. Les fonctions médicales ne sont pas encore connectées à un système hospitalier.</p></div><button onClick={() => setShowNotice(false)} aria-label="Fermer"><FiX /></button></section>}
