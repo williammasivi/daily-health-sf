@@ -1,68 +1,58 @@
-/**
- * @license
- * Copyright 2024 William Masivi, sofia and Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *   http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-import React from 'react';
-import { Link } from "react-router-dom";
-import { FaUserNurse, FaMapMarkerAlt, FaPills } from 'react-icons/fa';
-import { AiFillSetting } from 'react-icons/ai';
-import Footer from '../components/layouts/Footer';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FiActivity, FiGrid, FiUsers, FiCalendar, FiFileText, FiMapPin, FiMessageCircle, FiSettings, FiSearch, FiBell, FiPlus, FiArrowUpRight, FiHeart, FiClock, FiChevronRight, FiMenu, FiX, FiShield, FiTrendingUp, FiClipboard } from 'react-icons/fi';
+
+const nav = [
+  { label: 'Vue d’ensemble', icon: FiGrid, href: '/' },
+  { label: 'Patients', icon: FiUsers, href: '/patients' },
+  { label: 'Rendez-vous', icon: FiCalendar, href: '/appointments' },
+  { label: 'Dossiers médicaux', icon: FiFileText, href: '/records' },
+  { label: 'Établissements', icon: FiMapPin, href: '/pharmacylocator' },
+  { label: 'Daily Health AI', icon: FiMessageCircle, href: '/ai' },
+];
+
+const modules = [
+  { title: 'Gestion des patients', desc: 'Admissions, profils et suivi des patients', icon: FiUsers, tone: 'blue', tag: 'Socle HIS' },
+  { title: 'Rendez-vous', desc: 'Planification et agenda des consultations', icon: FiCalendar, tone: 'teal', tag: 'Organisation' },
+  { title: 'Dossiers médicaux', desc: 'Historique et documents de santé', icon: FiFileText, tone: 'violet', tag: 'Données' },
+  { title: 'Établissements de santé', desc: 'Structures, services et localisation', icon: FiMapPin, tone: 'amber', tag: 'Réseau' },
+];
 
 export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState('Vue d’ensemble');
+  const [showNotice, setShowNotice] = useState(true);
+  const filtered = modules.filter(m => (m.title + ' ' + m.desc).toLowerCase().includes(query.toLowerCase()));
+
   return (
-    <div className="min-h-screen overflow-y-scroll text-gray-900">
-      <main className="px-5 py-4">
-        <section className="">
-          <h2 className="text-4xl font-bold mb-5">Welcome to daily-health</h2>
-          <p className="text-lg text-gray-700 py-4">
-            Revolutionizing online health management with features like remote medical consultations,
-            pharmacy location, and medication reminders.
-          </p>
-        </section>
-
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-[20px]">
-          <div className="bg-white p-6 rounded-lg flex flex-col items-center border border-gray-200 transition-transform transform hover:scale-105">
-            <FaUserNurse className="text-4xl text-blue-500 mb-4" />
-            <h3 className="text-2xl font-bold mb-2">Consultation</h3>
-            <p className="text-gray-700 text-blue-500 text-center">
-              Get remote medical consultations from the comfort of your home.
-            </p>
-            <Link to="/consultation" className="text-blue-500 hover:underline mt-4 inline-block">Learn More</Link>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg flex flex-col items-center border border-gray-200 transition-transform transform hover:scale-105">
-            <FaMapMarkerAlt className="text-4xl text-green-500 mb-4" />
-            <h3 className="text-2xl font-bold mb-2">Pharmacy Locator</h3>
-            <p className="text-gray-700 text-blue-500 text-center">
-              Find nearby pharmacies quickly and easily.
-            </p>
-            <Link to="/pharmacylocator" className="text-green-500 hover:underline mt-4 inline-block">Learn More</Link>
-          </div>
-
-          <div className="bg-white p-6 rounded-lg flex flex-col items-center border border-gray-200 transition-transform transform hover:scale-105">
-            <FaPills className="text-4xl text-red-500 mb-4" />
-            <h3 className="text-2xl font-bold mb-2">Medication Reminder</h3>
-            <p className="text-gray-700 text-blue-500 text-center">
-              Never miss a dose with our medication reminder feature.
-            </p>
-            <Link to="/medicationreminder" className="text-red-500 hover:underline mt-4 inline-block">Learn More</Link>
-          </div>
-        </section>
-        {/* <Footer /> */}
+    <div className="dh-app">
+      <aside className={`dh-sidebar ${menuOpen ? 'is-open' : ''}`}>
+        <div className="dh-brand"><div className="dh-brand-mark"><FiActivity /></div><div><strong>daily health</strong><span>HEALTHCARE PLATFORM</span></div><button className="dh-close" onClick={() => setMenuOpen(false)} aria-label="Fermer le menu"><FiX /></button></div>
+        <div className="dh-workspace"><span className="dh-workspace-dot" /> Espace de démonstration <span className="dh-chevron">⌄</span></div>
+        <div className="dh-nav-label">ESPACE DE TRAVAIL</div>
+        <nav className="dh-nav">{nav.map(item => <Link key={item.label} to={item.href} onClick={() => {setActive(item.label);setMenuOpen(false);}} className={active === item.label ? 'active' : ''}><item.icon /><span>{item.label}</span>{item.label === 'Daily Health AI' && <i className="dh-new">AI</i>}</Link>)}</nav>
+        <div className="dh-sidebar-bottom"><div className="dh-help"><div className="dh-help-icon"><FiShield /></div><strong>La santé, avec confiance.</strong><p>Une plateforme conçue pour accompagner les professionnels et les patients.</p></div><Link to="/settings" className="dh-settings"><FiSettings /> Paramètres</Link><div className="dh-profile"><div className="dh-avatar">WM</div><div><strong>Administrateur</strong><span>Compte de démonstration</span></div><span className="dh-more">•••</span></div></div>
+      </aside>
+      {menuOpen && <button className="dh-overlay" onClick={() => setMenuOpen(false)} aria-label="Fermer le menu" />}
+      <main className="dh-main">
+        <header className="dh-topbar"><button className="dh-menu" onClick={() => setMenuOpen(true)} aria-label="Ouvrir le menu"><FiMenu /></button><div className="dh-breadcrumb">Espace de travail <FiChevronRight /> <strong>Vue d’ensemble</strong></div><div className="dh-top-actions"><div className="dh-search"><FiSearch /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher un module..." /></div><button className="dh-icon-btn" aria-label="Notifications"><FiBell /><i /></button><div className="dh-top-avatar">WM</div></div></header>
+        <div className="dh-content">
+          <div className="dh-welcome-row"><div><div className="dh-eyebrow"><span className="dh-live-dot" /> PLATEFORME DE SANTÉ INTÉGRÉE</div><h1>Bonjour, bienvenue sur <span>Daily Health.</span></h1><p>Un espace central pour organiser les soins, les équipes et le parcours patient.</p></div><button className="dh-primary" onClick={() => setShowNotice(true)}><FiPlus /> Nouveau patient</button></div>
+          {showNotice && <section className="dh-notice"><div className="dh-notice-icon"><FiShield /></div><div><strong>Environnement de démonstration</strong><p>Les chiffres et profils affichés ci-dessous sont fictifs. Aucun dossier patient réel n’est utilisé. Les fonctions médicales ne sont pas encore connectées à un système hospitalier.</p></div><button onClick={() => setShowNotice(false)} aria-label="Fermer"><FiX /></button></section>}
+          <section className="dh-stats">
+            <article className="dh-stat"><div className="dh-stat-head"><span>Patients enregistrés</span><span className="dh-stat-icon blue"><FiUsers /></span></div><strong>—</strong><small><span className="dh-muted">En attente de connexion à la base de données</span></small></article>
+            <article className="dh-stat"><div className="dh-stat-head"><span>Rendez-vous aujourd’hui</span><span className="dh-stat-icon teal"><FiCalendar /></span></div><strong>—</strong><small><span className="dh-muted">Données non disponibles</span></small></article>
+            <article className="dh-stat"><div className="dh-stat-head"><span>Dossiers médicaux</span><span className="dh-stat-icon violet"><FiClipboard /></span></div><strong>—</strong><small><span className="dh-muted">Module en préparation</span></small></article>
+            <article className="dh-stat"><div className="dh-stat-head"><span>Établissements vérifiés</span><span className="dh-stat-icon amber"><FiMapPin /></span></div><strong>—</strong><small><span className="dh-muted">Registre à constituer</span></small></article>
+          </section>
+          <div className="dh-section-heading"><div><div className="dh-eyebrow">VOTRE ÉCOSYSTÈME</div><h2>Les outils de Daily Health</h2><p>Une base modulaire qui évoluera avec les besoins des structures de santé.</p></div><span className="dh-module-count">{filtered.length} modules</span></div>
+          <section className="dh-modules">{filtered.map(m => <article className="dh-module" key={m.title}><div className={`dh-module-icon ${m.tone}`}><m.icon /></div><div className="dh-module-tag">{m.tag}</div><h3>{m.title}</h3><p>{m.desc}</p><div className="dh-module-foot"><span>En conception</span><FiArrowUpRight /></div></article>)}</section>
+          {filtered.length === 0 && <div className="dh-empty">Aucun module ne correspond à « {query} ».</div>}
+          <section className="dh-bottom-grid"><article className="dh-panel dh-ai-panel"><div className="dh-ai-symbol"><FiActivity /></div><div><div className="dh-eyebrow">INTELLIGENCE CENTRALE</div><h2>Daily Health AI</h2><p>Un assistant conçu pour aider à comprendre l’information de santé et soutenir les équipes, sans remplacer le jugement des professionnels.</p><span className="dh-status"><i /> Architecture en préparation</span></div><span className="dh-ai-orbit" /></article><article className="dh-panel dh-roadmap"><div className="dh-eyebrow">PROCHAINES ÉTAPES</div><h3>Construire sur des bases fiables</h3><div className="dh-roadmap-item"><span>01</span><div><strong>Fondations & sécurité</strong><small>Architecture, accès et protection des données</small></div><FiChevronRight /></div><div className="dh-roadmap-item"><span>02</span><div><strong>Gestion hospitalière (HIS)</strong><small>Patients, admissions, consultations et dossiers</small></div><FiChevronRight /></div><div className="dh-roadmap-item"><span>03</span><div><strong>Applications mobiles</strong><small>Android et iOS, avec fonctions hors ligne adaptées</small></div><FiChevronRight /></div></article></section>
+          <footer className="dh-footer"><span>© 2026 Daily Health · Conçu pour améliorer l’accès aux soins.</span><span><FiHeart /> La technologie au service de la santé.</span></footer>
+        </div>
       </main>
     </div>
   );
 }
-
