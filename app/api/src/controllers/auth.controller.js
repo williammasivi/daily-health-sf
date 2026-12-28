@@ -2,7 +2,7 @@ import userSchema from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import mainConfig from "../config/config.js";
 import { authenticate, encryptPassword } from "../models/user.model.js";
-import { randomBytes, createVerify } from "node:crypto";
+import { randomBytes, randomInt, createHmac, createVerify } from "node:crypto";
 
 let googleKeysCache = { keys: null, expiresAt: 0 };
 
@@ -137,6 +137,85 @@ export default class AuthController {
         return res.status(401).json({ message: "La vérification du compte Google a échoué. Réessayez." });
       }
       return res.status(503).json({ message: "Le service Google est momentanément indisponible." });
+    }
+  }
+
+
+  static async requestEmailCode(req, res) {
+    const userEmail = String(req.body?.userEmail || "").trim().toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(userEmail) || userEmail.length > 254) {
+      return res.status(400).json({ message: "Saisissez une adresse e-mail valide." });
+    }
+    if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !mainConfig.jwtSecret || mainConfig.jwtSecret.length < 32) {
+      return res.status(503).json({ message: "La connexion par e-mail n'est pas encore configurée." });
+    }
+    try {
+      const previous = await client.emailLoginCode.findUnique({ where: { userEmail } });
+      if (previous && Date.now() - previous.createdAt.getTime() < 60_000) {
+        return res.status(429).json({ message: "Attendez une minute avant de demander un nouveau code." });
+      }
+      const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+      const codeHash = createHmac("sha256", mainConfig.jwtSecret).update(userEmail + ":" + code).digest("hex");
+      await client.emailLoginCode.upsert({
+        where: { userEmail },
+        create: { userEmail, codeHash, expiresAt: new Date(Date.now() + 10 * 60_000), attempts: 0 },
+        update: { codeHash, expiresAt: new Date(Date.now() + 10 * 60_000), attempts: 0, createdAt: new Date() },
+      });
+      const sent = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: process.env.EMAIL_FROM,
+          to: [userEmail],
+          subject: "Votre code de connexion Daily Health",
+          html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#17324d"><h2>Connexion à Daily Health</h2><p>Voici votre code de vérification :</p><p style="font-size:32px;font-weight:700;letter-spacing:8px">${code}</p><p>Ce code expire dans 10 minutes. Ne le partagez avec personne.</p><p>Si vous n'avez pas demandé ce code, ignorez cet e-mail.</p></div>`,
+        }),
+      });
+      if (!sent.ok) {
+        await client.emailLoginCode.delete({ where: { userEmail } }).catch(() => {});
+        return res.status(503).json({ message: "L'envoi du code a échoué. Réessayez plus tard." });
+      }
+      return res.status(202).json({ message: "Si cette adresse peut recevoir nos messages, un code vient d'être envoyé." });
+    } catch {
+      return res.status(503).json({ message: "Impossible d'envoyer le code pour le moment." });
+    }
+  }
+
+  static async verifyEmailCode(req, res) {
+    const userEmail = String(req.body?.userEmail || "").trim().toLowerCase();
+    const code = String(req.body?.code || "").trim();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(userEmail) || !/^\\d{6}$/.test(code)) {
+      return res.status(400).json({ message: "Adresse e-mail ou code invalide." });
+    }
+    try {
+      const record = await client.emailLoginCode.findUnique({ where: { userEmail } });
+      if (!record || record.expiresAt <= new Date() || record.attempts >= 5) {
+        return res.status(401).json({ message: "Code invalide ou expiré. Demandez un nouveau code." });
+      }
+      const expected = createHmac("sha256", mainConfig.jwtSecret || "").update(userEmail + ":" + code).digest("hex");
+      const actual = Buffer.from(record.codeHash, "hex");
+      const wanted = Buffer.from(expected, "hex");
+      const { timingSafeEqual } = await import("node:crypto");
+      if (actual.length !== wanted.length || !timingSafeEqual(actual, wanted)) {
+        await client.emailLoginCode.update({ where: { userEmail }, data: { attempts: { increment: 1 } } });
+        return res.status(401).json({ message: "Code incorrect. Vérifiez le code reçu." });
+      }
+      let user = await userSchema.findUnique({ where: { userEmail } });
+      if (!user) {
+        const randomPassword = randomBytes(48).toString("base64url");
+        user = await userSchema.create({
+          data: {
+            userName: userEmail.split("@")[0].slice(0, 80) || "Utilisateur",
+            userEmail,
+            userPassword: await encryptPassword(randomPassword),
+          },
+        });
+      }
+      await client.emailLoginCode.delete({ where: { userEmail } });
+      const accessToken = createToken(user.userId);
+      return res.status(200).json({ message: "Connexion réussie.", data: { accessToken, ...publicUser(user) } });
+    } catch {
+      return res.status(503).json({ message: "La vérification est momentanément indisponible." });
     }
   }
 
