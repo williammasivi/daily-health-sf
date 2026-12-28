@@ -5,6 +5,7 @@ const router = Router();
 
 router.post("/auth/validate-token", AuthController.validateToken);
 router.post("/auth/signin", AuthController.signin);
+router.post("/auth/google", AuthController.signinWithGoogle);
 router.post("/auth/signout", AuthController.signout);
 
 export default router;
