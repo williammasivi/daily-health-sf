@@ -1,4 +1,4 @@
-import userSchema from "../models/user.model.js";
+import userSchema from "../models/user.model.js";\nimport client from "../client.js";
 import jwt from "jsonwebtoken";
 import mainConfig from "../config/config.js";
 import { authenticate, encryptPassword } from "../models/user.model.js";
