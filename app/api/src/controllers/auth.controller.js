@@ -187,7 +187,7 @@ export default class AuthController {
   static async verifyEmailCode(req, res) {
     const userEmail = String(req.body?.userEmail || "").trim().toLowerCase();
     const code = String(req.body?.code || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail) || !/^\\d{6}$/.test(code)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail) || !/^\d{6}$/.test(code)) {
       return res.status(400).json({ message: "Adresse e-mail ou code invalide." });
     }
     try {
