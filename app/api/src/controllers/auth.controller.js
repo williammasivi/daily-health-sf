@@ -25,13 +25,13 @@ async function verifyGoogleCredential(credential, expectedNonce) {
     if (!response.ok) throw new Error("GOOGLE_KEYS_UNAVAILABLE");
     const body = await response.json();
     const cacheControl = response.headers.get("cache-control") || "";
-    const maxAge = Number(cacheControl.match(/max-age=(\\d+)/)?.[1] || 3600);
+    const maxAge = Number(cacheControl.match(/max-age=(\d+)/)?.[1] || 3600);
     googleKeysCache = { keys: body.keys || [], expiresAt: Date.now() + maxAge * 1000 };
   }
 
   const key = googleKeysCache.keys.find((item) => item.kid === header.kid && item.x5c?.[0]);
   if (!key) throw new Error("GOOGLE_SIGNING_KEY_NOT_FOUND");
-  const certificate = `-----BEGIN CERTIFICATE-----\\n${key.x5c[0]}\\n-----END CERTIFICATE-----`;
+  const certificate = `-----BEGIN CERTIFICATE-----\n${key.x5c[0]}\n-----END CERTIFICATE-----`;
   const verifier = createVerify("RSA-SHA256");
   verifier.update(`${parts[0]}.${parts[1]}`);
   verifier.end();
