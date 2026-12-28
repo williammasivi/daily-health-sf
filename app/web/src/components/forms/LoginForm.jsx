@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { FiActivity, FiMail, FiLock, FiArrowRight, FiEye, FiEyeOff, FiShield } from "react-icons/fi";
 import mainConfig from "../../config/main.config";
+import GoogleSignInButton from "./GoogleSignInButton";
 
 export default function LoginForm() {
   const navigate = useNavigate();
@@ -11,6 +12,25 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const onGoogleCredential = useCallback(async (credential, nonce) => {
+    setError("");
+    setLoading(true);
+    try {
+      const baseUrl = mainConfig.BACKEND_URL.replace(/\/$/, "");
+      const response = await axios.post(`${baseUrl}/auth/google`, { credential, nonce });
+      const { accessToken, userId, userName, userEmail: email } = response.data.data;
+      localStorage.setItem("token", accessToken);
+      localStorage.setItem("id", userId);
+      localStorage.setItem("userName", userName);
+      localStorage.setItem("userEmail", email);
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || "Connexion avec Google impossible. Réessayez.");
+    } finally {
+      setLoading(false);
+    }
+  }, [navigate]);
 
   const onSubmit = async (event) => {
     event.preventDefault();
@@ -64,6 +84,8 @@ export default function LoginForm() {
             {error && <div className="auth-error" role="alert">{error}</div>}
             <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Connexion…" : "Se connecter"} {!loading && <FiArrowRight />}</button>
           </form>
+          <div className="auth-divider"><span>OU</span></div>
+          <GoogleSignInButton onCredential={onGoogleCredential} disabled={loading} />
           <p className="auth-switch">Vous n'avez pas encore de compte ? <Link to="/register">Créer un compte</Link></p>
           <p className="auth-legal">En continuant, vous acceptez les conditions d'utilisation de Daily Health.</p>
         </div>
