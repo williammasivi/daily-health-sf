@@ -82,3 +82,13 @@ model Image {
   data     Bytes
   created  DateTime @default(now())
 }
+
+\nmodel EmailLoginCode {
+  userEmail String   @id @map("user_email")
+  codeHash  String   @map("code_hash")
+  expiresAt DateTime @map("expires_at")
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("email_login_code")
+}
