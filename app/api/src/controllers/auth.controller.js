@@ -45,7 +45,7 @@ async function verifyGoogleCredential(credential, expectedNonce) {
       !audience.includes(clientId) ||
       (claims.azp && claims.azp !== clientId) ||
       !claims.sub || !claims.email || claims.email_verified !== true ||
-      !claims.exp || claims.exp <= now || claims.iat > now + 60 ||
+      !claims.exp || claims.exp <= now || !claims.iat || claims.iat > now + 60 ||
       claims.nonce !== expectedNonce) {
     throw new Error("GOOGLE_CLAIMS_INVALID");
   }
