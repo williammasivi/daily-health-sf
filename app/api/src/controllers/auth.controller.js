@@ -146,7 +146,7 @@ export default class AuthController {
 
   static async requestEmailCode(req, res) {
     const userEmail = String(req.body?.userEmail || "").trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(userEmail) || userEmail.length > 254) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail) || userEmail.length > 254) {
       return res.status(400).json({ message: "Saisissez une adresse e-mail valide." });
     }
     if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !mainConfig.jwtSecret || mainConfig.jwtSecret.length < 32) {
@@ -187,7 +187,7 @@ export default class AuthController {
   static async verifyEmailCode(req, res) {
     const userEmail = String(req.body?.userEmail || "").trim().toLowerCase();
     const code = String(req.body?.code || "").trim();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(userEmail) || !/^\\d{6}$/.test(code)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail) || !/^\\d{6}$/.test(code)) {
       return res.status(400).json({ message: "Adresse e-mail ou code invalide." });
     }
     try {
