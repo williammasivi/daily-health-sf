@@ -1,4 +1,5 @@
-import userSchema from "../models/user.model.js";\nimport client from "../client.js";
+import userSchema from "../models/user.model.js";
+import client from "../client.js";
 import jwt from "jsonwebtoken";
 import mainConfig from "../config/config.js";
 import { authenticate, encryptPassword } from "../models/user.model.js";
@@ -31,7 +32,9 @@ async function verifyGoogleCredential(credential, expectedNonce) {
 
   const key = googleKeysCache.keys.find((item) => item.kid === header.kid && item.x5c?.[0]);
   if (!key) throw new Error("GOOGLE_SIGNING_KEY_NOT_FOUND");
-  const certificate = `-----BEGIN CERTIFICATE-----\n${key.x5c[0]}\n-----END CERTIFICATE-----`;
+  const certificate = `-----BEGIN CERTIFICATE-----
+${key.x5c[0]}
+-----END CERTIFICATE-----`;
   const verifier = createVerify("RSA-SHA256");
   verifier.update(`${parts[0]}.${parts[1]}`);
   verifier.end();
