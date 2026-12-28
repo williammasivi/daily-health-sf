@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { FiActivity, FiUser, FiMail, FiLock, FiArrowRight, FiEye, FiEyeOff, FiShield } from "react-icons/fi";
 import mainConfig from "../../config/main.config";
+import GoogleSignInButton from "./GoogleSignInButton";
 
 export default function RegisterForm() {
   const navigate = useNavigate();
@@ -12,6 +13,25 @@ export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const onGoogleCredential = useCallback(async (credential, nonce) => {
+    setError("");
+    setLoading(true);
+    try {
+      const baseUrl = mainConfig.BACKEND_URL.replace(/\/$/, "");
+      const response = await axios.post(`${baseUrl}/auth/google`, { credential, nonce });
+      const { accessToken, userId, userName: name, userEmail: email } = response.data.data;
+      localStorage.setItem("token", accessToken);
+      localStorage.setItem("id", userId);
+      localStorage.setItem("userName", name);
+      localStorage.setItem("userEmail", email);
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || "Création du compte avec Google impossible. Réessayez.");
+    } finally {
+      setLoading(false);
+    }
+  }, [navigate]);
 
   const onSubmit = async (event) => {
     event.preventDefault();
@@ -72,6 +92,8 @@ export default function RegisterForm() {
             {error && <div className="auth-error" role="alert">{error}</div>}
             <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Création du compte…" : "Créer mon compte"} {!loading && <FiArrowRight />}</button>
           </form>
+          <div className="auth-divider"><span>OU</span></div>
+          <GoogleSignInButton onCredential={onGoogleCredential} disabled={loading} />
           <p className="auth-switch">Vous avez déjà un compte ? <Link to="/login">Se connecter</Link></p>
           <p className="auth-legal">Vos données de compte sont utilisées pour créer votre espace personnel.</p>
         </div>
