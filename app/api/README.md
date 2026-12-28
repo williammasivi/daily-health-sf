@@ -106,3 +106,12 @@ Avant d'activer la fonctionnalité :
 4. Redéployer l'API et vérifier `/health`, puis tester l'envoi et la vérification d'un code.
 
 Les codes expirent après 10 minutes, sont limités à cinq essais et ne sont stockés qu'en empreinte HMAC.
+
+
+### Test initial sans domaine
+
+Pour un premier essai, créez un compte Resend puis une clé API avec la permission **Sending access**. Sur le service backend, définissez temporairement :
+- `EMAIL_FROM=Daily Health <onboarding@resend.dev>`
+- `RESEND_API_KEY` : la clé privée créée dans Resend.
+
+Important : l'expéditeur `onboarding@resend.dev` est réservé aux tests et Resend limite les destinataires à l'adresse e-mail du propriétaire du compte Resend. Ce mode ne permet donc pas encore aux autres utilisateurs de recevoir leurs codes. Pour ouvrir la connexion à tous, ajoutez et vérifiez un domaine que vous contrôlez dans Resend, puis remplacez `EMAIL_FROM` par une adresse de ce domaine. Ne partagez jamais la clé API dans GitHub ou dans une conversation.
