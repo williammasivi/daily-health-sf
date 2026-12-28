@@ -87,3 +87,22 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+
+## Connexion sans mot de passe par e-mail
+
+La connexion par code utilise Resend pour envoyer un code à usage unique. Après vérification, un compte est créé automatiquement si l'adresse n'existe pas encore.
+
+Variables à configurer sur l'hébergement de l'API (Render) :
+- `RESEND_API_KEY` : clé API privée Resend.
+- `EMAIL_FROM` : expéditeur vérifié dans Resend, par exemple `Daily Health <connexion@votre-domaine.com>`.
+- `JWT_SECRET` : secret aléatoire d'au moins 32 caractères.
+- `DATABASE_URL` : URL PostgreSQL.
+
+Avant d'activer la fonctionnalité :
+1. Vérifier un domaine d'envoi dans Resend et créer une clé API.
+2. Ajouter ces variables dans le service backend Render (ne jamais les placer dans le frontend ou GitHub).
+3. Exécuter `npx prisma migrate deploy` dans `app/api` pour créer la table des codes.
+4. Redéployer l'API et vérifier `/health`, puis tester l'envoi et la vérification d'un code.
+
+Les codes expirent après 10 minutes, sont limités à cinq essais et ne sont stockés qu'en empreinte HMAC.
