@@ -1,7 +1,56 @@
 import userSchema from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import mainConfig from "../config/config.js";
-import { authenticate } from "../models/user.model.js";
+import { authenticate, encryptPassword } from "../models/user.model.js";
+import { randomBytes, createVerify } from "node:crypto";
+
+let googleKeysCache = { keys: null, expiresAt: 0 };
+
+async function verifyGoogleCredential(credential, expectedNonce) {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) throw new Error("GOOGLE_CLIENT_ID_MISSING");
+  if (typeof credential !== "string" || typeof expectedNonce !== "string" || !expectedNonce) {
+    throw new Error("GOOGLE_CREDENTIAL_INVALID");
+  }
+
+  const parts = credential.split(".");
+  if (parts.length !== 3) throw new Error("GOOGLE_TOKEN_INVALID");
+  const decode = (value) => JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+  const header = decode(parts[0]);
+  const claims = decode(parts[1]);
+  if (header.alg !== "RS256" || !header.kid) throw new Error("GOOGLE_TOKEN_INVALID");
+
+  if (!googleKeysCache.keys || googleKeysCache.expiresAt <= Date.now()) {
+    const response = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+    if (!response.ok) throw new Error("GOOGLE_KEYS_UNAVAILABLE");
+    const body = await response.json();
+    const cacheControl = response.headers.get("cache-control") || "";
+    const maxAge = Number(cacheControl.match(/max-age=(\\d+)/)?.[1] || 3600);
+    googleKeysCache = { keys: body.keys || [], expiresAt: Date.now() + maxAge * 1000 };
+  }
+
+  const key = googleKeysCache.keys.find((item) => item.kid === header.kid && item.x5c?.[0]);
+  if (!key) throw new Error("GOOGLE_SIGNING_KEY_NOT_FOUND");
+  const certificate = `-----BEGIN CERTIFICATE-----\\n${key.x5c[0]}\\n-----END CERTIFICATE-----`;
+  const verifier = createVerify("RSA-SHA256");
+  verifier.update(`${parts[0]}.${parts[1]}`);
+  verifier.end();
+  if (!verifier.verify(certificate, Buffer.from(parts[2], "base64url"))) {
+    throw new Error("GOOGLE_SIGNATURE_INVALID");
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  const audience = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  if (!["accounts.google.com", "https://accounts.google.com"].includes(claims.iss) ||
+      !audience.includes(clientId) ||
+      (claims.azp && claims.azp !== clientId) ||
+      !claims.sub || !claims.email || claims.email_verified !== true ||
+      !claims.exp || claims.exp <= now || claims.iat > now + 60 ||
+      claims.nonce !== expectedNonce) {
+    throw new Error("GOOGLE_CLAIMS_INVALID");
+  }
+  return claims;
+}
 
 function createToken(userId) {
   if (!mainConfig.jwtSecret || mainConfig.jwtSecret.length < 32) {
@@ -44,6 +93,50 @@ export default class AuthController {
         return res.status(503).json({ message: "Le service de connexion n'est pas encore configuré." });
       }
       return res.status(500).json({ message: "Impossible de vous connecter pour le moment." });
+    }
+  }
+
+
+  static async signinWithGoogle(req, res) {
+    try {
+      const claims = await verifyGoogleCredential(req.body?.credential, req.body?.nonce);
+      const userEmail = String(claims.email).trim().toLowerCase();
+      let user = await userSchema.findUnique({ where: { userEmail } });
+
+      if (!user) {
+        const randomPassword = randomBytes(48).toString("base64url");
+        const userPassword = await encryptPassword(randomPassword);
+        user = await userSchema.create({
+          data: {
+            userName: String(claims.name || claims.given_name || userEmail.split("@")[0]).slice(0, 80),
+            userEmail,
+            userPassword,
+            userAvatarURL: typeof claims.picture === "string" ? claims.picture : null,
+          },
+        });
+      } else if (!user.userAvatarURL && typeof claims.picture === "string") {
+        user = await userSchema.update({
+          where: { userId: user.userId },
+          data: { userAvatarURL: claims.picture },
+        });
+      }
+
+      const accessToken = createToken(user.userId);
+      return res.status(200).json({
+        message: "Connexion Google réussie.",
+        data: { accessToken, ...publicUser(user) },
+      });
+    } catch (error) {
+      if (error.message === "GOOGLE_CLIENT_ID_MISSING") {
+        return res.status(503).json({ message: "La connexion Google n'est pas encore configurée." });
+      }
+      if (error.message?.startsWith("JWT_SECRET")) {
+        return res.status(503).json({ message: "Le service de connexion n'est pas encore configuré." });
+      }
+      if (error.message?.startsWith("GOOGLE_") && error.message !== "GOOGLE_KEYS_UNAVAILABLE") {
+        return res.status(401).json({ message: "La vérification du compte Google a échoué. Réessayez." });
+      }
+      return res.status(503).json({ message: "Le service Google est momentanément indisponible." });
     }
   }
 
