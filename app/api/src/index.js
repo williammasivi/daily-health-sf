@@ -16,4 +16,12 @@
  */
 import app from "./server.js";
 import mainConfig from "./config/config.js";
-app.listen(mainConfig.port);
+
+const server = app.listen(mainConfig.port, "0.0.0.0", () => {
+  console.log(`Daily Health API listening on port ${mainConfig.port}`);
+});
+
+server.on("error", (error) => {
+  console.error("Daily Health API failed to start:", error);
+  process.exit(1);
+});
