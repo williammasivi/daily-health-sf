@@ -24,15 +24,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// roles
-
 enum Role {
   ADMIN
   USER
   DOCTOR
 }
 
-// model utilisateur
+enum AppointmentStatus {
+  PLANIFIE
+  CONFIRME
+  ANNULE
+  TERMINE
+}
 
 model User {
   userId        String   @id @default(uuid()) @map("user_id")
@@ -44,12 +47,10 @@ model User {
   role          Role     @default(USER)
 
   patients      Patient[]
+  appointments  Appointment[]
 
-  // Image Image[] @relation(fields: [userAvatarURL], references: [])
   @@map("user")
 }
-
-// model docteur
 
 model Doctor {
   doctorId          String   @id @unique @default(uuid()) @map("doctor_id")
@@ -64,8 +65,6 @@ model Doctor {
   @@map("doctor")
 }
 
-// model horaire
-
 model Horaire {
   horaireId    String @id @unique @default(uuid()) @map("horaire_id")
   horaireTitle String @map("horaire_title")
@@ -73,8 +72,6 @@ model Horaire {
 
   @@map("horaire")
 }
-
-// model image
 
 model Image {
   id       String   @id @unique @default(uuid())
@@ -84,7 +81,6 @@ model Image {
   data     Bytes
   created  DateTime @default(now())
 }
-
 
 model EmailLoginCode {
   userEmail String   @id @map("user_email")
@@ -107,7 +103,25 @@ model Patient {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
   owner        User     @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+  appointments Appointment[]
 
   @@index([ownerId])
   @@map("patients")
+}
+
+model Appointment {
+  appointmentId String            @id @default(uuid()) @map("appointment_id")
+  ownerId       String            @map("owner_id")
+  patientId     String            @map("patient_id")
+  scheduledAt   DateTime          @map("scheduled_at")
+  reason        String?           @db.VarChar(160)
+  status        AppointmentStatus @default(PLANIFIE)
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  owner         User              @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+  patient       Patient           @relation(fields: [patientId], references: [patientId], onDelete: Restrict)
+
+  @@index([ownerId, scheduledAt])
+  @@index([patientId])
+  @@map("appointments")
 }

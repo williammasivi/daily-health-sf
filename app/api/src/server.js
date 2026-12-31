@@ -9,6 +9,7 @@ import authRouter from "./routes/auth.routes.js";
 import doctorRouter from "./routes/doctor.routes.js";
 import horaireRouter from "./routes/horaire.routes.js";
 import patientRouter from "./routes/patient.routes.js";
+import appointmentRouter from "./routes/appointment.routes.js";
 
 const app = express();
 
@@ -16,8 +17,6 @@ app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({
   origin(origin, callback) {
-    // Permit the official Dealhelp/Daily Health Vercel deployments, including
-    // preview aliases, while retaining any explicitly configured origins.
     if (!origin) return callback(null, true);
     const configuredOrigins = (process.env.FRONTEND_URL || "")
       .split(",")
@@ -38,6 +37,7 @@ app.use("/", userRouter);
 app.use("/", doctorRouter);
 app.use("/", horaireRouter);
 app.use("/", patientRouter);
+app.use("/", appointmentRouter);
 app.use("*", notFound);
 
 export default app;
