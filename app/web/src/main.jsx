@@ -9,6 +9,7 @@ import Consultation from "./pages/Consultation";
 import NotFound from "./pages/NotFound";
 import Contact from "./pages/Contact";
 import Home from "./pages/Home";
+import Patients from "./pages/Patients";
 import PharmacyLocator from "./pages/PharmacyLocator";
 import MedicationReminder from "./pages/MedicationReminder";
 import RegisterPage from "./pages/RegisterPage";
@@ -23,6 +24,7 @@ const router = createBrowserRouter([
     element: <ProtectedRoute><Layout /></ProtectedRoute>,
     children: [
       { index: true, element: <Home /> },
+      { path: "patients", element: <Patients /> },
       { path: "pharmacylocator", element: <PharmacyLocator /> },
       { path: "medicationreminder", element: <MedicationReminder /> },
       { path: "consultation", element: <Consultation /> },
