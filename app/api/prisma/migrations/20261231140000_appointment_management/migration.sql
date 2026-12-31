@@ -1,3 +1,6 @@
+-- CreateEnum
+CREATE TYPE "AppointmentStatus" AS ENUM ('PLANIFIE', 'CONFIRME', 'ANNULE', 'TERMINE');
+
 -- CreateTable
 CREATE TABLE "appointments" (
     "appointment_id" TEXT NOT NULL,
@@ -10,9 +13,6 @@ CREATE TABLE "appointments" (
     "updated_at" TIMESTAMP(3) NOT NULL,
     CONSTRAINT "appointments_pkey" PRIMARY KEY ("appointment_id")
 );
-
--- CreateEnum
-CREATE TYPE "AppointmentStatus" AS ENUM ('PLANIFIE', 'CONFIRME', 'ANNULE', 'TERMINE');
 
 -- CreateIndex
 CREATE INDEX "appointments_owner_id_scheduled_at_idx" ON "appointments"("owner_id", "scheduled_at");
