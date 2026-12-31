@@ -14,9 +14,17 @@ const app = express();
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({
-  origin: process.env.FRONTEND_URL
-    ? process.env.FRONTEND_URL.split(",").map((value) => value.trim())
-    : true,
+  origin(origin, callback) {
+    // Permit the official Dealhelp/Daily Health Vercel deployments, including
+    // preview aliases, while retaining any explicitly configured origins.
+    if (!origin) return callback(null, true);
+    const configuredOrigins = (process.env.FRONTEND_URL || "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean);
+    const isDailyHealthVercel = /^https:\/\/daily-health(?:-[a-z0-9-]+)*\.vercel\.app$/i.test(origin);
+    callback(null, isDailyHealthVercel || configuredOrigins.includes(origin));
+  },
   credentials: true,
 }));
 app.use(express.json({ limit: "1mb" }));
