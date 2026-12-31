@@ -222,6 +222,31 @@ export default class AuthController {
     }
   }
 
+  static async resetPasswordWithEmailCode(req, res) {
+    const userEmail = String(req.body?.userEmail || "").trim().toLowerCase();
+    const code = String(req.body?.code || "").trim();
+    const newPassword = req.body?.newPassword;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail) || !/^\d{6}$/.test(code)) return res.status(400).json({ message: "Adresse e-mail ou code invalide." });
+    if (typeof newPassword !== "string" || newPassword.length < 8 || newPassword.length > 72) return res.status(400).json({ message: "Le nouveau mot de passe doit contenir entre 8 et 72 caractères." });
+    try {
+      const user = await userSchema.findUnique({ where: { userEmail } });
+      if (!user) return res.status(400).json({ message: "Compte introuvable pour cette adresse e-mail." });
+      const record = await client.emailLoginCode.findUnique({ where: { userEmail } });
+      if (!record || record.expiresAt <= new Date() || record.attempts >= 5) return res.status(401).json({ message: "Code invalide ou expiré. Demandez un nouveau code." });
+      const expected = createHmac("sha256", mainConfig.jwtSecret || "").update(userEmail + ":" + code).digest("hex");
+      const actual = Buffer.from(record.codeHash, "hex");
+      const wanted = Buffer.from(expected, "hex");
+      const { timingSafeEqual } = await import("node:crypto");
+      if (actual.length !== wanted.length || !timingSafeEqual(actual, wanted)) {
+        await client.emailLoginCode.update({ where: { userEmail }, data: { attempts: { increment: 1 } } });
+        return res.status(401).json({ message: "Code incorrect. Vérifiez le code reçu." });
+      }
+      const hashedPassword = await encryptPassword(newPassword);
+      await userSchema.update({ where: { userEmail }, data: { userPassword: hashedPassword } });
+      await client.emailLoginCode.delete({ where: { userEmail } });
+      return res.status(200).json({ message: "Mot de passe réinitialisé. Vous pouvez maintenant vous connecter." });
+    } catch { return res.status(503).json({ message: "La réinitialisation est momentanément indisponible." }); }
+  }
   static signout(_, res) {
     res.clearCookie("accesstoken");
     return res.status(200).json({ message: "Déconnexion réussie." });
