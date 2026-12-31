@@ -48,7 +48,7 @@ export default function Home() {
       }
       try {
         const response = await axios.get(
-          `${mainConfig.BACKEND_URL.replace(/\\/$/, '')}/api/patients`,
+          `${mainConfig.BACKEND_URL}/api/patients`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         if (active) {
