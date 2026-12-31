@@ -34,18 +34,18 @@ function loadGoogleMaps(){
  return googleMapsLoader;
 }
 function FacilityMap({facilities,center,userLocation}){
- const element=useRef(null),map=useRef(null),markers=useRef([]),[mapError,setMapError]=useState("");
+ const element=useRef(null),map=useRef(null),markers=useRef([]),[mapError,setMapError]=useState(""),[mapReady,setMapReady]=useState(false);
  useEffect(()=>{
   let active=true;
   loadGoogleMaps().then(maps=>{
    if(!active||!element.current)return;
-   map.current=new maps.Map(element.current,{center:center?{lat:center[0],lng:center[1]}:{lat:0,lng:20},zoom:center?12:3,mapTypeControl:true,streetViewControl:true,fullscreenControl:true});
+   map.current=new maps.Map(element.current,{center:center?{lat:center[0],lng:center[1]}:{lat:0,lng:20},zoom:center?12:3,mapTypeControl:true,streetViewControl:true,fullscreenControl:true});setMapReady(true);
   }).catch(error=>{if(active)setMapError(error.message);});
   return()=>{active=false;markers.current.forEach(marker=>marker.setMap(null));markers.current=[];map.current=null;};
  },[]);
- useEffect(()=>{if(map.current&&center)map.current.panTo({lat:center[0],lng:center[1]});if(map.current&&center)map.current.setZoom(13);},[center]);
+ useEffect(()=>{if(mapReady&&map.current&&center)map.current.panTo({lat:center[0],lng:center[1]});if(mapReady&&map.current&&center)map.current.setZoom(13);},[center,mapReady]);
  useEffect(()=>{
-  if(!map.current||!window.google?.maps)return;
+  if(!mapReady||!map.current||!window.google?.maps)return;
   markers.current.forEach(marker=>marker.setMap(null));markers.current=[];
   const maps=window.google.maps,info=new maps.InfoWindow();
   facilities.forEach(item=>{
@@ -66,7 +66,7 @@ function FacilityMap({facilities,center,userLocation}){
    const userMarker=new maps.Marker({map:map.current,position:{lat:userLocation[0],lng:userLocation[1]},title:"Votre position",icon:{path:maps.SymbolPath.CIRCLE,scale:7,fillColor:"#2563eb",fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2}});
    markers.current.push(userMarker);
   }
- },[facilities,userLocation]);
+ },[facilities,userLocation,mapReady]);
  return <div className="relative h-full w-full"><div ref={element} className="h-full w-full"/>{mapError&&<div role="alert" className="absolute inset-0 flex items-center justify-center bg-slate-100 p-6 text-center text-sm text-slate-700">{mapError}</div>}</div>;
 }
 export default function PharmacyLocator(){
