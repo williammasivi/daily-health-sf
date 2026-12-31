@@ -30,6 +30,7 @@ export default function LoginForm() {
     localStorage.setItem("id", data.userId);
     localStorage.setItem("userName", data.userName || "");
     localStorage.setItem("userEmail", data.userEmail || userEmail.trim().toLowerCase());
+    if (data.role) localStorage.setItem("userRole", data.role);
     navigate("/", { replace: true });
   };
 
