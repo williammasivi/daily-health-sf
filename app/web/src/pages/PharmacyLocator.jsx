@@ -1,8 +1,5 @@
-import React,{useCallback,useEffect,useMemo,useState} from "react";
+import React,{useCallback,useEffect,useMemo,useRef,useState} from "react";
 import axios from "axios";
-import {MapContainer,TileLayer,Marker,Popup,useMap} from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
 import mainConfig from "../config/main.config";
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -19,16 +16,58 @@ const categories=[
 const labels={HOSPITAL:"Hôpital",HEALTH_CENTER:"Centre de santé",CLINIC:"Clinique",PHARMACY:"Pharmacie",LABORATORY:"Laboratoire",MATERNITY:"Maternité",EMERGENCY:"Service d’urgence",OTHER:"Autre service"};
 const emptyForm={name:"",type:"HOSPITAL",country:"République démocratique du Congo",province:"",city:"",address:"",latitude:"",longitude:"",phone:"",email:"",website:"",openingHours:"",services:""};
 const api=()=>axios.create({baseURL:mainConfig.BACKEND_URL.replace(/\/$/,""),headers:{Authorization:`Bearer ${localStorage.getItem("token")||""}`}});
-function Recenter({center}){const map=useMap();useEffect(()=>{if(center)map.flyTo(center,13,{duration:.8});},[center,map]);return null;}
+const googleMapsKey=import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+let googleMapsLoader;
+function loadGoogleMaps(){
+ if(window.google?.maps)return Promise.resolve(window.google.maps);
+ if(!googleMapsKey)return Promise.reject(new Error("La clé Google Maps n'est pas encore configurée."));
+ if(!googleMapsLoader){
+  googleMapsLoader=new Promise((resolve,reject)=>{
+   const script=document.createElement("script");
+   script.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(googleMapsKey)}&v=weekly`;
+   script.async=true;script.defer=true;
+   script.onload=()=>resolve(window.google.maps);
+   script.onerror=()=>reject(new Error("Google Maps n'a pas pu être chargé. Vérifiez la clé API et les autorisations."));
+   document.head.appendChild(script);
+  });
+ }
+ return googleMapsLoader;
+}
 function FacilityMap({facilities,center,userLocation}){
- return <MapContainer center={center||[0,20]} zoom={center?12:3} scrollWheelZoom className="h-full w-full">
-  <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
-  <Recenter center={center}/>
-  {userLocation&&<Marker position={userLocation}><Popup>Votre position (sur cet appareil)</Popup></Marker>}
-  {facilities.map(item=><Marker key={item.facilityId} position={[item.latitude,item.longitude]}>
-   <Popup><div className="min-w-44"><strong>{item.name}</strong><p>{labels[item.type]||item.type} · {item.city}</p><p>{item.address}</p>{item.phone&&<p>{item.phone}</p>}<span className="text-xs text-emerald-700">Établissement vérifié</span><br/><a target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${item.latitude},${item.longitude}`}>Itinéraire</a></div></Popup>
-  </Marker>)}
- </MapContainer>;
+ const element=useRef(null),map=useRef(null),markers=useRef([]),[mapError,setMapError]=useState("");
+ useEffect(()=>{
+  let active=true;
+  loadGoogleMaps().then(maps=>{
+   if(!active||!element.current)return;
+   map.current=new maps.Map(element.current,{center:center?{lat:center[0],lng:center[1]}:{lat:0,lng:20},zoom:center?12:3,mapTypeControl:true,streetViewControl:true,fullscreenControl:true});
+  }).catch(error=>{if(active)setMapError(error.message);});
+  return()=>{active=false;markers.current.forEach(marker=>marker.setMap(null));markers.current=[];map.current=null;};
+ },[]);
+ useEffect(()=>{if(map.current&&center)map.current.panTo({lat:center[0],lng:center[1]});if(map.current&&center)map.current.setZoom(13);},[center]);
+ useEffect(()=>{
+  if(!map.current||!window.google?.maps)return;
+  markers.current.forEach(marker=>marker.setMap(null));markers.current=[];
+  const maps=window.google.maps,info=new maps.InfoWindow();
+  facilities.forEach(item=>{
+   const marker=new maps.Marker({map:map.current,position:{lat:Number(item.latitude),lng:Number(item.longitude)},title:item.name});
+   marker.addListener("click",()=>{
+    const content=document.createElement("div");content.className="min-w-44";
+    const title=document.createElement("strong");title.textContent=item.name;content.appendChild(title);
+    const details=document.createElement("p");details.textContent=`${labels[item.type]||item.type} · ${item.city}`;content.appendChild(details);
+    const address=document.createElement("p");address.textContent=item.address||"";content.appendChild(address);
+    if(item.phone){const phone=document.createElement("p");phone.textContent=item.phone;content.appendChild(phone);}
+    const verified=document.createElement("p");verified.textContent="Établissement vérifié";verified.className="text-xs text-emerald-700";content.appendChild(verified);
+    const link=document.createElement("a");link.href=`https://www.google.com/maps/dir/?api=1&destination=${item.latitude},${item.longitude}`;link.target="_blank";link.rel="noreferrer";link.textContent="Itinéraire";content.appendChild(link);
+    info.setContent(content);info.open({map:map.current,anchor:marker});
+   });
+   markers.current.push(marker);
+  });
+  if(userLocation){
+   const userMarker=new maps.Marker({map:map.current,position:{lat:userLocation[0],lng:userLocation[1]},title:"Votre position",icon:{path:maps.SymbolPath.CIRCLE,scale:7,fillColor:"#2563eb",fillOpacity:1,strokeColor:"#ffffff",strokeWeight:2}});
+   markers.current.push(userMarker);
+  }
+ },[facilities,userLocation]);
+ return <div className="relative h-full w-full"><div ref={element} className="h-full w-full"/>{mapError&&<div role="alert" className="absolute inset-0 flex items-center justify-center bg-slate-100 p-6 text-center text-sm text-slate-700">{mapError}</div>}</div>;
 }
 export default function PharmacyLocator(){
  const [facilities,setFacilities]=useState([]),[query,setQuery]=useState(""),[city,setCity]=useState(""),[type,setType]=useState("");
@@ -69,11 +108,13 @@ export default function PharmacyLocator(){
  const searchCity=async()=>{
   if(!city.trim()){setError("Saisissez d'abord une ville.");return;}
   setError("");setNotice("Recherche de la ville…");
-  try{const response=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(city.trim())}`,{headers:{"Accept-Language":"fr"}});
-   if(!response.ok)throw new Error();const data=await response.json();
-   if(!data.length){setNotice("");setError("Ville introuvable. Essayez un autre nom.");return;}
-   const coords=[Number(data[0].lat),Number(data[0].lon)];setCenter(coords);setUserLocation(null);setNotice(`Carte centrée sur ${city.trim()}.`);
-  }catch{setNotice("");setError("La recherche de ville est momentanément indisponible.");}
+  try{
+   const maps=await loadGoogleMaps();
+   const result=await new maps.Geocoder().geocode({address:city.trim()});
+   const location=result.results?.[0]?.geometry?.location;
+   if(!location){setNotice("");setError("Ville introuvable. Essayez un autre nom.");return;}
+   setCenter([location.lat(),location.lng()]);setUserLocation(null);setNotice(`Carte centrée sur ${city.trim()}.`);
+  }catch(err){setNotice("");setError(err.message||"La recherche de ville est momentanément indisponible.");}
  };
  const saveFacility=async event=>{
   event.preventDefault();setSaving(true);setError("");setNotice("");
@@ -100,7 +141,7 @@ export default function PharmacyLocator(){
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500"><span>{loading?"Chargement…":`${counts} établissement(s) vérifié(s) dans les résultats`}</span><span>La position GPS n'est demandée que lorsque vous appuyez sur « Autour de moi ».</span></div>
    </section>
    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(300px,.8fr)]">
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><h2 className="font-bold text-slate-800">Carte des établissements vérifiés</h2><span className="text-xs text-slate-500">OpenStreetMap</span></div><div className="h-[430px] w-full"><FacilityMap facilities={facilities} center={center} userLocation={userLocation}/></div></section>
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"><div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><h2 className="font-bold text-slate-800">Carte des établissements vérifiés</h2><span className="text-xs text-slate-500">Google Maps</span></div><div className="h-[430px] w-full"><FacilityMap facilities={facilities} center={center} userLocation={userLocation}/></div></section>
     <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h2 className="mb-3 font-bold text-slate-800">Établissements trouvés</h2>
      {loading?<p className="py-8 text-center text-sm text-slate-500">Chargement des établissements…</p>:facilities.length===0?<div className="rounded-xl bg-slate-50 p-5 text-center"><p className="font-semibold text-slate-700">Aucun établissement vérifié trouvé</p><p className="mt-2 text-sm text-slate-500">Essayez une autre ville ou catégorie. Vous pouvez aussi proposer une structure pour vérification.</p></div>:
       <div className="max-h-[390px] space-y-3 overflow-y-auto">{facilities.map(item=><article key={item.facilityId} className="rounded-xl border border-slate-200 p-3"><div className="flex items-start justify-between gap-2"><div><h3 className="font-bold text-slate-800">{item.name}</h3><p className="mt-1 text-xs text-blue-700">{labels[item.type]||item.type}</p></div><span className="shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">Vérifié</span></div><p className="mt-2 text-sm text-slate-600">{item.address}, {item.city}</p>{item.phone&&<p className="mt-1 text-sm text-slate-600">{item.phone}</p>}{item.services?.length>0&&<p className="mt-1 text-xs text-slate-500">{item.services.join(" · ")}</p>}<a className="mt-3 inline-block text-sm font-semibold text-blue-700 underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${item.latitude},${item.longitude}`}>Voir l'itinéraire</a></article>)}</div>}
