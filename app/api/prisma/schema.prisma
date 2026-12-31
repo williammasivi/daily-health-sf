@@ -43,6 +43,8 @@ model User {
   created       DateTime @default(now())
   role          Role     @default(USER)
 
+  patients      Patient[]
+
   // Image Image[] @relation(fields: [userAvatarURL], references: [])
   @@map("user")
 }
