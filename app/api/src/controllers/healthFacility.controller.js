@@ -28,6 +28,22 @@ export default class HealthFacilityController {
    return res.status(200).json({facilities});
   }catch(error){console.error("Health facility list failed:",error);return res.status(503).json({message:"Impossible de charger les établissements pour le moment."});}
  }
+ static async pending(req,res){
+  try{
+   const facilities=await client.healthFacility.findMany({where:{verification:"PENDING"},orderBy:{createdAt:"asc"},take:200,
+    select:{facilityId:true,name:true,type:true,country:true,province:true,city:true,address:true,latitude:true,longitude:true,phone:true,email:true,website:true,services:true,openingHours:true,createdAt:true}});
+   return res.status(200).json({facilities});
+  }catch(error){console.error("Pending facility review failed:",error);return res.status(503).json({message:"Impossible de charger les propositions."});}
+ }
+ static async setVerification(req,res){
+  const verification=String(req.body?.verification||"");
+  if(!["VERIFIED","REJECTED"].includes(verification))return res.status(400).json({message:"Statut de vérification invalide."});
+  try{
+   const result=await client.healthFacility.updateMany({where:{facilityId:req.params.facilityId,verification:"PENDING"},data:{verification}});
+   if(!result.count)return res.status(404).json({message:"Proposition introuvable ou déjà traitée."});
+   return res.status(200).json({message:verification==="VERIFIED"?"Établissement vérifié et publié.":"Proposition refusée."});
+  }catch(error){console.error("Facility verification failed:",error);return res.status(503).json({message:"La vérification a échoué."});}
+ }
  static async create(req,res){
   const parsed=validate(req.body);if(parsed.error)return res.status(400).json({message:parsed.error});
   try{
