@@ -1,92 +1,126 @@
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "postgresql"
-  url = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
-enum Role {\n  ADMIN\n  USER\n  DOCTOR\n}
-enum FacilityType {\n  HOSPITAL\n  HEALTH_CENTER\n  CLINIC\n  PHARMACY\n  LABORATORY\n  MATERNITY\n  EMERGENCY\n  OTHER\n}
-enum FacilityVerification {\n  PENDING\n  VERIFIED\n  REJECTED\n}
+
+enum Role {
+  ADMIN
+  USER
+  DOCTOR
+}
+
+enum FacilityType {
+  HOSPITAL
+  HEALTH_CENTER
+  CLINIC
+  PHARMACY
+  LABORATORY
+  MATERNITY
+  EMERGENCY
+  OTHER
+}
+
+enum FacilityVerification {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
 model User {
-  userId String @id @default(uuid()) @map("user_id")
-  userName String @map("user_name")
-  userEmail String @unique @map("user_email")
-  userAvatarURL String? @map("user_avatar_url")
-  userPassword String @map("user_password")
-  created DateTime @default(now())
-  role Role @default(USER)
-  patients Patient[]
+  userId           String            @id @default(uuid()) @map("user_id")
+  userName         String            @map("user_name")
+  userEmail        String            @unique @map("user_email")
+  userAvatarURL    String?           @map("user_avatar_url")
+  userPassword     String            @map("user_password")
+  created          DateTime          @default(now())
+  role             Role              @default(USER)
+  patients         Patient[]
   healthFacilities HealthFacility[]
+
   @@map("user")
 }
+
 model Doctor {
-  doctorId String @id @unique @default(uuid()) @map("doctor_id")
-  doctorName String @map("doctor_name")
-  doctorEmail String @unique @map("doctor_email")
-  doctorDescription String @map("doctor_description")
-  doctorPhoneNumber String @map("doctor_phone_number")
-  created DateTime @default(now())
-  doctorPassword String @map("doctor_password")
-  role Role @default(DOCTOR)
+  doctorId          String   @id @unique @default(uuid()) @map("doctor_id")
+  doctorName        String   @map("doctor_name")
+  doctorEmail       String   @unique @map("doctor_email")
+  doctorDescription String   @map("doctor_description")
+  doctorPhoneNumber String   @map("doctor_phone_number")
+  created           DateTime @default(now())
+  doctorPassword    String   @map("doctor_password")
+  role              Role     @default(DOCTOR)
+
   @@map("doctor")
 }
+
 model Horaire {
-  horaireId String @id @unique @default(uuid()) @map("horaire_id")
+  horaireId    String @id @unique @default(uuid()) @map("horaire_id")
   horaireTitle String @map("horaire_title")
-  heures String
+  heures       String
+
   @@map("horaire")
 }
+
 model Image {
-  id String @id @unique @default(uuid())
+  id       String   @id @unique @default(uuid())
   filename String
   mimetype String
-  size Int
-  data Bytes
-  created DateTime @default(now())
+  size     Int
+  data     Bytes
+  created  DateTime @default(now())
 }
+
 model EmailLoginCode {
-  userEmail String @id @map("user_email")
-  codeHash String @map("code_hash")
+  userEmail String   @id @map("user_email")
+  codeHash  String   @map("code_hash")
   expiresAt DateTime @map("expires_at")
-  attempts Int @default(0)
+  attempts  Int      @default(0)
   createdAt DateTime @default(now()) @map("created_at")
+
   @@map("email_login_code")
 }
+
 model Patient {
-  patientId String @id @default(uuid()) @map("patient_id")
-  ownerId String @map("owner_id")
-  fullName String @map("full_name")
+  patientId   String    @id @default(uuid()) @map("patient_id")
+  ownerId     String    @map("owner_id")
+  fullName    String    @map("full_name")
   dateOfBirth DateTime? @map("date_of_birth")
-  sex String?
-  phone String?
-  address String?
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  owner User @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+  sex         String?
+  phone       String?
+  address     String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  owner       User      @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+
   @@index([ownerId])
   @@map("patients")
 }
+
 model HealthFacility {
-  facilityId String @id @default(uuid()) @map("facility_id")
-  name String @db.VarChar(160)
-  type FacilityType
-  country String @db.VarChar(80)
-  province String? @db.VarChar(100)
-  city String @db.VarChar(100)
-  address String @db.VarChar(220)
-  latitude Float
-  longitude Float
-  phone String? @db.VarChar(40)
-  email String? @db.VarChar(160)
-  website String? @db.VarChar(200)
-  services String[] @default([])
-  openingHours String? @map("opening_hours") @db.VarChar(240)
+  facilityId   String               @id @default(uuid()) @map("facility_id")
+  name         String               @db.VarChar(160)
+  type         FacilityType
+  country      String               @db.VarChar(80)
+  province     String?              @db.VarChar(100)
+  city         String               @db.VarChar(100)
+  address      String               @db.VarChar(220)
+  latitude     Float
+  longitude    Float
+  phone        String?              @db.VarChar(40)
+  email        String?              @db.VarChar(160)
+  website      String?              @db.VarChar(200)
+  services     String[]             @default([])
+  openingHours String?              @map("opening_hours") @db.VarChar(240)
   verification FacilityVerification @default(PENDING)
-  createdBy String @map("created_by")
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  creator User @relation(fields: [createdBy], references: [userId], onDelete: Restrict)
+  createdBy    String               @map("created_by")
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+  creator      User                 @relation(fields: [createdBy], references: [userId], onDelete: Restrict)
+
   @@index([city, type])
   @@index([verification])
   @@index([createdBy])
