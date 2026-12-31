@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
+import mainConfig from '../config/main.config';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiActivity, FiGrid, FiUsers, FiCalendar, FiFileText, FiMapPin, FiMessageCircle, FiSettings, FiSearch, FiBell, FiPlus, FiArrowUpRight, FiHeart, FiClock, FiChevronRight, FiMenu, FiX, FiShield, FiTrendingUp, FiClipboard, FiLogOut } from 'react-icons/fi';
 
@@ -33,6 +35,33 @@ export default function Home() {
   const [query, setQuery] = useState('');
   const [active, setActive] = useState('Vue d’ensemble');
   const [showNotice, setShowNotice] = useState(true);
+  const [patientCount, setPatientCount] = useState(null);
+  const [patientCountError, setPatientCountError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadPatientCount = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        if (active) setPatientCountError(true);
+        return;
+      }
+      try {
+        const response = await axios.get(
+          `${mainConfig.BACKEND_URL.replace(/\\/$/, '')}/api/patients`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (active) {
+          setPatientCount((response.data.patients || []).length);
+          setPatientCountError(false);
+        }
+      } catch {
+        if (active) setPatientCountError(true);
+      }
+    };
+    loadPatientCount();
+    return () => { active = false; };
+  }, []);
   const filtered = modules.filter(m => (m.title + ' ' + m.desc).toLowerCase().includes(query.toLowerCase()));
 
   return (
@@ -51,7 +80,7 @@ export default function Home() {
           <div className="dh-welcome-row"><div><div className="dh-eyebrow"><span className="dh-live-dot" /> PLATEFORME DE SANTÉ INTÉGRÉE</div><h1>Bonjour, bienvenue sur <span>Daily Health.</span></h1><p>Un espace central pour organiser les soins, les équipes et le parcours patient.</p></div><button className="dh-primary" onClick={() => navigate('/patients')}><FiPlus /> Nouveau patient</button></div>
           {showNotice && <section className="dh-notice"><div className="dh-notice-icon"><FiShield /></div><div><strong>Environnement de démonstration</strong><p>Les chiffres et profils affichés ci-dessous sont fictifs. Aucun dossier patient réel n’est utilisé. Les fonctions médicales ne sont pas encore connectées à un système hospitalier.</p></div><button onClick={() => setShowNotice(false)} aria-label="Fermer"><FiX /></button></section>}
           <section className="dh-stats">
-            <article className="dh-stat"><div className="dh-stat-head"><span>Patients enregistrés</span><span className="dh-stat-icon blue"><FiUsers /></span></div><strong>—</strong><small><span className="dh-muted">En attente de connexion à la base de données</span></small></article>
+            <article className="dh-stat"><div className="dh-stat-head"><span>Patients enregistrés</span><span className="dh-stat-icon blue"><FiUsers /></span></div><strong>{patientCount === null ? '—' : patientCount}</strong><small><span className="dh-muted">{patientCountError ? 'Impossible de charger les patients' : patientCount === null ? 'Chargement des données...' : 'Patients de votre compte'}</span></small></article>
             <article className="dh-stat"><div className="dh-stat-head"><span>Rendez-vous aujourd’hui</span><span className="dh-stat-icon teal"><FiCalendar /></span></div><strong>—</strong><small><span className="dh-muted">Données non disponibles</span></small></article>
             <article className="dh-stat"><div className="dh-stat-head"><span>Dossiers médicaux</span><span className="dh-stat-icon violet"><FiClipboard /></span></div><strong>—</strong><small><span className="dh-muted">Module en préparation</span></small></article>
             <article className="dh-stat"><div className="dh-stat-head"><span>Établissements vérifiés</span><span className="dh-stat-icon amber"><FiMapPin /></span></div><strong>—</strong><small><span className="dh-muted">Registre à constituer</span></small></article>
