@@ -137,9 +137,9 @@ export default function LoginForm() {
           <div className="auth-mobile-brand"><FiActivity /> daily health</div>
           <div className="auth-form-heading">
             <span className="auth-kicker">
-              {mode === "code" ? "VÉRIFICATION DE L'E-MAIL" : "CONNEXION SÉCURISÉE"}
+              {mode === "code" || mode === "reset" ? "VÉRIFICATION DE L'E-MAIL" : mode === "reset-request" ? "RÉINITIALISATION DU MOT DE PASSE" : "CONNEXION SÉCURISÉE"}
             </span>
-            <h2>{mode === "code" ? "Vérifiez votre boîte e-mail" : "Bienvenue"}</h2>
+            <h2>{mode === "code" ? "Vérifiez votre boîte e-mail" : mode === "reset-request" ? "Réinitialiser le mot de passe" : mode === "reset" ? "Choisissez un nouveau mot de passe" : "Bienvenue"}</h2>
             <p>
               {mode === "code"
                 ? `Saisissez le code à 6 chiffres envoyé à ${userEmail}.`
@@ -193,6 +193,7 @@ export default function LoginForm() {
               <div className="auth-input-wrap"><FiCheckCircle /><input id="reset-code" type="text" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} minLength={6} maxLength={6} pattern="[0-9]{6}" required /></div>
               <label htmlFor="new-password">Nouveau mot de passe (8 caractères minimum)</label>
               <div className="auth-input-wrap"><FiLock /><input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={8} maxLength={72} required /></div>
+              {notice && <div className="auth-success" role="status">{notice}</div>}
               {error && <div className="auth-error" role="alert">{error}</div>}
               <button className="auth-submit" type="submit" disabled={loading || code.length !== 6 || newPassword.length < 8}>{loading ? "Réinitialisation…" : "Enregistrer le nouveau mot de passe"} {!loading && <FiArrowRight />}</button>
               <button className="auth-back" type="button" onClick={() => switchMode("reset-request")}>Renvoyer un code</button>
