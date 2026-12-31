@@ -16,11 +16,11 @@ const categories=[
  {value:"CLINIC",label:"Cliniques"},{value:"PHARMACY",label:"Pharmacies"},{value:"LABORATORY",label:"Laboratoires"},
  {value:"MATERNITY",label:"Maternités"},{value:"EMERGENCY",label:"Urgences"},{value:"OTHER",label:"Autres services"}
 ];
-const labels=Object.fromEntries(categories.filter(x=>x.value).map(x=>[x.value,x.label.slice(0,-1)]));
+const labels={HOSPITAL:"Hôpital",HEALTH_CENTER:"Centre de santé",CLINIC:"Clinique",PHARMACY:"Pharmacie",LABORATORY:"Laboratoire",MATERNITY:"Maternité",EMERGENCY:"Service d’urgence",OTHER:"Autre service"};
 const emptyForm={name:"",type:"HOSPITAL",country:"République démocratique du Congo",province:"",city:"",address:"",latitude:"",longitude:"",phone:"",email:"",website:"",openingHours:"",services:""};
 const api=()=>axios.create({baseURL:mainConfig.BACKEND_URL.replace(/\/$/,""),headers:{Authorization:`Bearer ${localStorage.getItem("token")||""}`}});
 function Recenter({center}){const map=useMap();useEffect(()=>{if(center)map.flyTo(center,13,{duration:.8});},[center,map]);return null;}
-function FacilityMap({facilities,center,userLocation,onSelect}){
+function FacilityMap({facilities,center,userLocation}){
  return <MapContainer center={center||[0,20]} zoom={center?12:3} scrollWheelZoom className="h-full w-full">
   <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
   <Recenter center={center}/>
@@ -34,6 +34,8 @@ export default function PharmacyLocator(){
  const [facilities,setFacilities]=useState([]),[query,setQuery]=useState(""),[city,setCity]=useState(""),[type,setType]=useState("");
  const [center,setCenter]=useState(null),[userLocation,setUserLocation]=useState(null),[loading,setLoading]=useState(false);
  const [error,setError]=useState(""),[notice,setNotice]=useState(""),[showForm,setShowForm]=useState(false),[form,setForm]=useState(emptyForm),[saving,setSaving]=useState(false);
+ const isAdmin=localStorage.getItem("userRole")==="ADMIN";
+ const [pending,setPending]=useState([]),[reviewing,setReviewing]=useState("");
  const loadFacilities=useCallback(async()=>{
   setLoading(true);setError("");
   try{const response=await api().get("/api/health-facilities",{params:{q:query.trim()||undefined,city:city.trim()||undefined,type:type||undefined}});
@@ -42,6 +44,19 @@ export default function PharmacyLocator(){
   finally{setLoading(false);}
  },[query,city,type]);
  useEffect(()=>{loadFacilities();},[loadFacilities]);
+ useEffect(()=>{
+  if(!isAdmin)return;
+  api().get("/api/health-facilities/pending").then(response=>setPending(response.data.facilities||[])).catch(()=>setPending([]));
+ },[isAdmin]);
+ const reviewFacility=async(facilityId,verification)=>{
+  setReviewing(facilityId);setError("");setNotice("");
+  try{
+   const response=await api().patch(`/api/health-facilities/${facilityId}/verification`,{verification});
+   setNotice(response.data.message);setPending(items=>items.filter(item=>item.facilityId!==facilityId));
+   if(verification==="VERIFIED")await loadFacilities();
+  }catch(err){setError(err.response?.data?.message||"La vérification a échoué.");}
+  finally{setReviewing("");}
+ };
  const locateMe=()=>{
   setError("");setNotice("");
   if(!navigator.geolocation){setError("La géolocalisation n'est pas prise en charge par cet appareil.");return;}
@@ -91,6 +106,7 @@ export default function PharmacyLocator(){
       <div className="max-h-[390px] space-y-3 overflow-y-auto">{facilities.map(item=><article key={item.facilityId} className="rounded-xl border border-slate-200 p-3"><div className="flex items-start justify-between gap-2"><div><h3 className="font-bold text-slate-800">{item.name}</h3><p className="mt-1 text-xs text-blue-700">{labels[item.type]||item.type}</p></div><span className="shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">Vérifié</span></div><p className="mt-2 text-sm text-slate-600">{item.address}, {item.city}</p>{item.phone&&<p className="mt-1 text-sm text-slate-600">{item.phone}</p>}{item.services?.length>0&&<p className="mt-1 text-xs text-slate-500">{item.services.join(" · ")}</p>}<a className="mt-3 inline-block text-sm font-semibold text-blue-700 underline" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${item.latitude},${item.longitude}`}>Voir l'itinéraire</a></article>)}</div>}
     </section>
    </div>
+   {isAdmin&&<section className="mt-5 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm"><div className="mb-3 flex items-center justify-between"><h2 className="font-bold text-slate-800">Vérification des propositions</h2><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{pending.length} en attente</span></div>{pending.length===0?<p className="text-sm text-slate-500">Aucune proposition à vérifier.</p>:<div className="space-y-3">{pending.map(item=><article key={item.facilityId} className="rounded-xl border border-slate-200 p-3"><strong>{item.name}</strong><p className="mt-1 text-sm text-slate-600">{labels[item.type]||item.type} · {item.address}, {item.city}, {item.country}</p><p className="mt-1 text-xs text-slate-500">GPS : {item.latitude}, {item.longitude}</p><div className="mt-3 flex gap-2"><button disabled={!!reviewing} onClick={()=>reviewFacility(item.facilityId,"VERIFIED")} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{reviewing===item.facilityId?"Traitement…":"Vérifier et publier"}</button><button disabled={!!reviewing} onClick={()=>reviewFacility(item.facilityId,"REJECTED")} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">Refuser</button></div></article>)}</div>}</section>}
    {showForm&&<section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 className="text-xl font-bold text-slate-800">Proposer un établissement sanitaire</h2><p className="mb-4 mt-1 text-sm text-slate-600">Les informations soumises restent en attente et ne seront pas affichées publiquement avant vérification.</p>
     <form onSubmit={saveFacility} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
      <label className="text-sm font-semibold text-slate-700">Nom de la structure<input required maxLength="160" value={form.name} onChange={e=>update("name",e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-3 font-normal"/></label>
