@@ -13,6 +13,7 @@ export default function LoginForm() {
   const [userEmail, setUserEmail] = useState("");
   const [userPassword, setUserPassword] = useState("");
   const [code, setCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [mode, setMode] = useState("password");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -59,7 +60,7 @@ export default function LoginForm() {
       const response = await axios.post(`${apiUrl()}/auth/email/request-code`, {
         userEmail: userEmail.trim().toLowerCase(),
       });
-      setMode("code");
+      setMode(mode === "reset-request" ? "reset" : "code");
       setNotice(response.data.message || "Vérifiez votre boîte e-mail pour retrouver le code.");
     } catch (err) {
       setError(err.response?.data?.message || "Impossible d'envoyer le code. Réessayez.");
@@ -68,6 +69,15 @@ export default function LoginForm() {
     }
   };
 
+  const resetPassword = async (event) => {
+    event.preventDefault(); setError(""); setNotice(""); setLoading(true);
+    try {
+      const response = await axios.post(apiUrl() + "/auth/email/reset-password", { userEmail: userEmail.trim().toLowerCase(), code: code.trim(), newPassword });
+      setNotice(response.data.message || "Mot de passe réinitialisé. Connectez-vous.");
+      setMode("password"); setCode(""); setNewPassword(""); setUserPassword("");
+    } catch (err) { setError(err.response?.data?.message || "Impossible de réinitialiser le mot de passe."); }
+    finally { setLoading(false); }
+  };
   const verifyCode = async (event) => {
     event.preventDefault();
     setError("");
@@ -160,12 +170,34 @@ export default function LoginForm() {
               <button className="auth-submit" type="submit" disabled={loading}>
                 {loading ? "Connexion…" : "Se connecter"} {!loading && <FiArrowRight />}
               </button>
+              <button className="auth-back" type="button" onClick={() => switchMode("reset-request")}>Mot de passe oublié ?</button>
               <button className="auth-back" type="button" onClick={() => switchMode("email")}>
                 Recevoir un code par e-mail
               </button>
             </form>
           )}
 
+          {mode === "reset-request" && (
+            <form className="auth-form" onSubmit={requestCode}>
+              <label htmlFor="reset-email">Adresse e-mail du compte</label>
+              <div className="auth-input-wrap"><FiMail /><input id="reset-email" type="email" autoComplete="email" value={userEmail} onChange={(event) => setUserEmail(event.target.value)} maxLength={254} required /></div>
+              {error && <div className="auth-error" role="alert">{error}</div>}
+              <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Envoi du code…" : "Envoyer le code de récupération"} {!loading && <FiArrowRight />}</button>
+              <button className="auth-back" type="button" onClick={() => switchMode("password")}>Retour à la connexion</button>
+            </form>
+          )}
+
+          {mode === "reset" && (
+            <form className="auth-form" onSubmit={resetPassword}>
+              <label htmlFor="reset-code">Code reçu par e-mail</label>
+              <div className="auth-input-wrap"><FiCheckCircle /><input id="reset-code" type="text" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} minLength={6} maxLength={6} pattern="[0-9]{6}" required /></div>
+              <label htmlFor="new-password">Nouveau mot de passe (8 caractères minimum)</label>
+              <div className="auth-input-wrap"><FiLock /><input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={8} maxLength={72} required /></div>
+              {error && <div className="auth-error" role="alert">{error}</div>}
+              <button className="auth-submit" type="submit" disabled={loading || code.length !== 6 || newPassword.length < 8}>{loading ? "Réinitialisation…" : "Enregistrer le nouveau mot de passe"} {!loading && <FiArrowRight />}</button>
+              <button className="auth-back" type="button" onClick={() => switchMode("reset-request")}>Renvoyer un code</button>
+            </form>
+          )}
           {mode === "email" && (
             <form className="auth-form" onSubmit={requestCode}>
               <label htmlFor="code-email">Adresse e-mail</label>
