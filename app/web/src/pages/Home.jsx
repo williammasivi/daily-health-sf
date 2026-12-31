@@ -23,7 +23,7 @@ const modules = [
 export default function Home() {
   const navigate = useNavigate();
   const displayName = localStorage.getItem('userName') || 'Utilisateur';
-  const initials = displayName.split(/\\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+  const initials = displayName.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('id');
@@ -48,7 +48,7 @@ export default function Home() {
         return;
       }
       const headers = { Authorization: `Bearer ${token}` };
-      const baseURL = mainConfig.BACKEND_URL.replace(/\\/$/, '');
+      const baseURL = mainConfig.BACKEND_URL.replace(/\/$/, '');
       try {
         const [patientResponse, appointmentResponse] = await Promise.all([
           axios.get(`${baseURL}/api/patients`, { headers }),
