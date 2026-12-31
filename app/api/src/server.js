@@ -9,6 +9,7 @@ import authRouter from "./routes/auth.routes.js";
 import doctorRouter from "./routes/doctor.routes.js";
 import horaireRouter from "./routes/horaire.routes.js";
 import patientRouter from "./routes/patient.routes.js";
+import healthFacilityRouter from "./routes/healthFacility.routes.js";
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use("/", userRouter);
 app.use("/", doctorRouter);
 app.use("/", horaireRouter);
 app.use("/", patientRouter);
+app.use("/", healthFacilityRouter);
 app.use("*", notFound);
 
 export default app;

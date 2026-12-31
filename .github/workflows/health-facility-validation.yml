@@ -1,0 +1,53 @@
+name: Validate health facility feature
+
+on:
+  pull_request:
+    branches:
+      - daily-health-ecosystem
+    paths:
+      - "app/api/**"
+      - "app/web/**"
+      - ".github/workflows/health-facility-validation.yml"
+  push:
+    branches:
+      - feat/health-facility-locator
+
+jobs:
+  validate-api:
+    runs-on: ubuntu-latest
+    env:
+      # Prisma validates the schema without connecting to a live database.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/daily_health_ci
+    defaults:
+      run:
+        working-directory: app/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/api/package-lock.json
+      # Existing lockfile is out of sync with package.json; npm install refreshes it.
+      - run: npm install --include=dev
+      - run: npx prisma validate
+      - run: npx prisma generate
+      - run: node --check src/controllers/healthFacility.controller.js
+      - run: node --check src/routes/healthFacility.routes.js
+      - run: node --check src/server.js
+
+  build-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+      # Existing lockfile is out of sync with package.json; npm install refreshes it.
+      - run: npm install
+      - run: npm run build
