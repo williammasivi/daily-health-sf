@@ -95,3 +95,19 @@ model EmailLoginCode {
 
   @@map("email_login_code")
 }
+
+model Patient {
+  patientId    String   @id @default(uuid()) @map("patient_id")
+  ownerId      String   @map("owner_id")
+  fullName     String   @map("full_name")
+  dateOfBirth  DateTime? @map("date_of_birth")
+  sex          String?
+  phone        String?
+  address      String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  owner        User     @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@map("patients")
+}
