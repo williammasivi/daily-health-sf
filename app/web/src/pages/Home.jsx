@@ -27,6 +27,7 @@ export default function Home() {
     localStorage.removeItem('id');
     localStorage.removeItem('userName');
     localStorage.removeItem('userEmail');
+    localStorage.removeItem('userRole');
     navigate('/login', { replace: true });
   };
   const [menuOpen, setMenuOpen] = useState(false);
