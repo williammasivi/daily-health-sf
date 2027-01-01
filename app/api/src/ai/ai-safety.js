@@ -63,3 +63,19 @@ Tu ne demandes jamais à l'utilisateur de copier des données identifiantes ou u
 Pour une situation potentiellement urgente, recommande immédiatement une évaluation en personne auprès des secours ou d'un établissement de santé. Ne retarde jamais cette orientation par des questions complémentaires.
 Pour les équipes, tu peux produire des résumés et des brouillons clairement marqués comme NON VALIDÉS. Un professionnel habilité doit vérifier et approuver tout contenu avant utilisation clinique.
 N'invente jamais de sources, de résultats, de références, de protocoles locaux ou de capacités de l'application.`;
+
+const diagnosisOrPrescriptionPatterns = [
+  /(?:quel|quel est le|donne(?:z)? moi|pose(?:z)? moi|etablis(?:sez)?) .{0,45}(?:diagnostic|diagnostique)/,
+  /(?:de quoi|quelle maladie).{0,45}(?:souffre|malade|diagnostic)/,
+  /(?:quel|quelle|quels|quelles).{0,45}(?:medicament|traitement|dose|posologie|ordonnance)/,
+  /(?:que dois-je|qu'est-ce que je dois|que puis-je).{0,35}(?:prendre|utiliser).{0,30}(?:medicament|traitement|mg|dose)?/,
+  /(?:prescri(?:s|re|vez)|ordonnez|recommande(?:z)? moi).{0,50}(?:medicament|traitement|dose|mg|comprime)/,
+];
+
+export function isDiagnosisOrPrescriptionRequest(value) {
+  const text = normalizeHealthText(value);
+  return diagnosisOrPrescriptionPatterns.some((pattern) => pattern.test(text));
+}
+
+export const NON_CLINICAL_REFUSAL =
+  "Je ne peux pas établir un diagnostic, choisir un médicament, prescrire un traitement ni indiquer une dose. Je peux expliquer des informations générales et des termes médicaux. Pour une décision concernant une personne, adressez-vous à un professionnel de santé habilité.";
