@@ -24,10 +24,18 @@ export default class HealthFacilityController {
    const where={verification:"VERIFIED",...(city?{city:{contains:city,mode:"insensitive"}}:{}),...(types.has(type)?{type}:{}),
     ...(q?{OR:[{name:{contains:q,mode:"insensitive"}},{address:{contains:q,mode:"insensitive"}},{services:{has:q}}]}:{})};
    const facilities=await client.healthFacility.findMany({where,orderBy:[{city:"asc"},{name:"asc"}],take:250,
-    select:{facilityId:true,name:true,type:true,country:true,province:true,city:true,address:true,latitude:true,longitude:true,phone:true,email:true,website:true,services:true,openingHours:true,verification:true}});
+    select:{facilityId:true,name:true,type:true,country:true,province:true,city:true,address:true,latitude:true,longitude:true,phone:true,email:true,website:true,services:true,openingHours:true,verification:true,createdBy:true}});
    return res.status(200).json({facilities});
   }catch(error){console.error("Health facility list failed:",error);return res.status(503).json({message:"Impossible de charger les établissements pour le moment."});}
  }
+ static async mine(req,res){
+  try{
+   const facilities=await client.healthFacility.findMany({where:{createdBy:req.auth.userId},orderBy:{createdAt:"desc"},take:100,
+    select:{facilityId:true,name:true,type:true,country:true,province:true,city:true,address:true,latitude:true,longitude:true,phone:true,email:true,website:true,services:true,openingHours:true,verification:true,createdBy:true}});
+   return res.status(200).json({facilities});
+  }catch(error){console.error("My facilities list failed:",error);return res.status(503).json({message:"Impossible de charger vos propositions."});}
+ }
+
  static async pending(req,res){
   try{
    const facilities=await client.healthFacility.findMany({where:{verification:"PENDING"},orderBy:{createdAt:"asc"},take:200,
@@ -44,6 +52,26 @@ export default class HealthFacilityController {
    return res.status(200).json({message:verification==="VERIFIED"?"Établissement vérifié et publié.":"Proposition refusée."});
   }catch(error){console.error("Facility verification failed:",error);return res.status(503).json({message:"La vérification a échoué."});}
  }
+ static async update(req,res){
+  const parsed=validate(req.body);if(parsed.error)return res.status(400).json({message:parsed.error});
+  try{
+   const result=await client.healthFacility.updateMany({
+    where:{facilityId:req.params.facilityId,createdBy:req.auth.userId},
+    data:{...parsed.data,verification:"PENDING"}
+   });
+   if(!result.count)return res.status(404).json({message:"Établissement introuvable ou vous ne pouvez pas le modifier."});
+   const facility=await client.healthFacility.findFirst({where:{facilityId:req.params.facilityId,createdBy:req.auth.userId},select:{facilityId:true,name:true,verification:true}});
+   return res.status(200).json({message:"Modifications enregistrées. L'établissement repasse en attente de vérification.",facility});
+  }catch(error){console.error("Health facility update failed:",error);return res.status(503).json({message:"La modification a échoué."});}
+ }
+ static async remove(req,res){
+  try{
+   const result=await client.healthFacility.deleteMany({where:{facilityId:req.params.facilityId,createdBy:req.auth.userId,verification:"PENDING"}});
+   if(!result.count)return res.status(404).json({message:"Seules vos propositions en attente peuvent être supprimées."});
+   return res.status(204).send();
+  }catch(error){console.error("Health facility deletion failed:",error);return res.status(503).json({message:"La suppression a échoué."});}
+ }
+
  static async create(req,res){
   const parsed=validate(req.body);if(parsed.error)return res.status(400).json({message:parsed.error});
   try{
