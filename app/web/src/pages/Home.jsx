@@ -7,6 +7,7 @@ import { FiActivity, FiGrid, FiUsers, FiCalendar, FiMapPin, FiSettings, FiSearch
 const nav = [
   { label: 'Vue d’ensemble', icon: FiGrid, href: '/' },
   { label: 'Patients', icon: FiUsers, href: '/patients' },
+  { label: 'Dossiers médicaux', icon: FiClipboard, href: '/medical-records' },
   { label: 'Consultations', icon: FiCalendar, href: '/consultation' },
   { label: 'Établissements', icon: FiMapPin, href: '/pharmacylocator' },
   { label: 'Rappels médicaments', icon: FiBell, href: '/medicationreminder' },
@@ -16,6 +17,7 @@ const nav = [
 const modules = [
   { title: 'Gestion des patients', desc: 'Enregistrer et consulter les fiches administratives de vos patients.', icon: FiUsers, tone: 'blue', tag: 'Disponible', href: '/patients' },
   { title: 'Rendez-vous', desc: 'Créer, consulter et organiser les rendez-vous des patients.', icon: FiCalendar, tone: 'teal', tag: 'Disponible', href: '/appointments' },
+  { title: 'Dossiers médicaux', desc: 'Consulter et gérer les comptes rendus et informations cliniques des patients.', icon: FiClipboard, tone: 'violet', tag: 'Disponible', href: '/medical-records' },
   { title: 'Annuaire des professionnels', desc: 'Consulter les professionnels dont les profils sont enregistrés.', icon: FiUsers, tone: 'blue', tag: 'Annuaire', href: '/consultation' },
   { title: 'Établissements de santé', desc: 'Rechercher les hôpitaux, centres de santé et pharmacies.', icon: FiMapPin, tone: 'amber', tag: 'Annuaire', href: '/pharmacylocator' },
   { title: 'Rappels médicaments', desc: 'Créer et gérer vos rappels personnels.', icon: FiBell, tone: 'violet', tag: 'Disponible', href: '/medicationreminder' },
@@ -108,7 +110,7 @@ export default function Home() {
           <section className="dh-stats">
             <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les patients enregistrés" onClick={() => navigate("/patients")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/patients"); } }}><div className="dh-stat-head"><span>Patients enregistrés</span><span className="dh-stat-icon blue"><FiUsers /></span></div><strong>{patientStatus === 'loaded' ? patientCount : '—'}</strong><small><span className="dh-muted">{patientStatus === 'loading' ? 'Chargement des patients…' : patientStatus === 'loaded' ? 'Patients de votre compte' : patientStatus === 'unauthenticated' ? 'Reconnectez-vous pour consulter vos patients' : 'Impossible de charger les patients. Réessayez.'}</span></small></article>
             <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les rendez-vous" onClick={() => navigate("/appointments")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/appointments"); } }}><div className="dh-stat-head"><span>Rendez-vous aujourd’hui</span><span className="dh-stat-icon teal"><FiCalendar /></span></div><strong>{appointmentStatus === 'loaded' ? appointmentCount : '—'}</strong><small><span className="dh-muted">{appointmentStatus === 'loading' ? 'Chargement des rendez-vous…' : appointmentStatus === 'loaded' ? 'Rendez-vous non annulés' : appointmentStatus === 'unauthenticated' ? 'Reconnectez-vous pour consulter' : 'Données non disponibles'}</span></small></article>
-            <article className="dh-stat"><div className="dh-stat-head"><span>Dossiers médicaux</span><span className="dh-stat-icon violet"><FiClipboard /></span></div><strong>—</strong><small><span className="dh-muted">Module en préparation</span></small></article>
+            <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les dossiers médicaux" onClick={() => navigate("/medical-records")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/medical-records"); } }}><div className="dh-stat-head"><span>Dossiers médicaux</span><span className="dh-stat-icon violet"><FiClipboard /></span></div><strong>Ouvrir</strong><small><span className="dh-muted">Consulter les dossiers des patients</span></small></article>
             <article className="dh-stat"><div className="dh-stat-head"><span>Établissements vérifiés</span><span className="dh-stat-icon amber"><FiMapPin /></span></div><strong>—</strong><small><span className="dh-muted">Registre à constituer</span></small></article>
           </section>
           <div className="dh-section-heading"><div><div className="dh-eyebrow">VOTRE ÉCOSYSTÈME</div><h2>Les outils de Daily Health</h2><p>Une base modulaire qui évoluera avec les besoins des structures de santé.</p></div><span className="dh-module-count">{filtered.length} modules</span></div>
