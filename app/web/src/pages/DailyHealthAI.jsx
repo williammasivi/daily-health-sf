@@ -162,6 +162,7 @@ export default function DailyHealthAI() {
   }
 
   async function saveConsent(accepted) {
+    if (!accepted) abortRef.current?.abort();
     setConsentBusy(true);
     setError("");
     try {
