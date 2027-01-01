@@ -91,7 +91,7 @@ Les conversations sont propres à l'utilisateur. L'appartenance à l'établissem
 - Une confirmation d'anonymisation est également demandée pour chaque message non urgent ; les demandes urgentes sont traitées localement sans fournisseur IA.
 - Les situations détectées comme urgentes sont orientées localement sans appel au modèle.
 - Le système ne diagnostique pas, ne prescrit pas et ne propose pas de posologie.
-- Les résumés et brouillons destinés aux équipes doivent être validés par un professionnel habilité avant toute utilisation clinique.
+- Le mode Brouillon d'équipe est réservé à un espace d'établissement ; il commence par une mention NON VALIDÉ et ne constitue jamais une note clinique approuvée. Les résumés et brouillons doivent être vérifiés et validés par un professionnel habilité avant toute utilisation clinique.
 
 Cloudflare documente une conservation nulle des contenus pour les requêtes d'inférence standard et indique ne pas utiliser ces contenus pour entraîner ses modèles. Des métadonnées opérationnelles peuvent être conservées et les exceptions contractuelles ou les fonctions de stockage choisies par le client restent applicables. L'historique de Daily Health est volontairement stocké dans la base de données de l'application.
 
