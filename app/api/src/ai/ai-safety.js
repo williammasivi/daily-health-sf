@@ -1,11 +1,11 @@
 const urgentPatterns = [
   /douleur.{0,35}(poitrine|thorax)|poitrine.{0,35}(douleur|serre|oppress)/,
-  /difficulte.{0,20}respir|respir.{0,25}(pas|difficile)|n'arrive pas a respirer|ne peux pas respirer|manque d['’ ]air|etouff|asphyx/,
+  /difficulte.{0,20}respir|respiration.{0,20}difficile|respire.{0,20}difficile|respir.{0,25}(pas|plus)|n'arrive pas a respirer|ne peux pas respirer|manque d['’ ]air|souffle coupe|etouff|asphyx/,
   /perte de connaissance|inconscient|ne repond plus|evanoui|s['’ ]est effondr/,
   /saignement.{0,25}(abondant|important|incontrolable)|hemorrag|perd beaucoup de sang/,
-  /paralys|visage.{0,25}(tombe|deforme)|trouble.{0,20}(parole|vision).{0,20}(soudain|brutal)|ne peut plus parler/,
+  /paralys|visage.{0,25}(tombe|deforme)|faiblesse.{0,20}(un cote|d'un cote)|bras.{0,20}(faible|paralyse)|jambe.{0,20}(faible|paralyse)|trouble.{0,20}(parole|vision).{0,20}(soudain|brutal)|ne peut plus parler/,
   /convulsion|crise epileptique|crise convulsive/,
-  /gonflement.{0,30}(langue|gorge|visage).{0,30}(respir|allerg)|reaction allergique grave|anaphylax/,
+  /gonflement.{0,30}(langue|gorge|visage)|reaction allergique grave|anaphylax/,
   /empoisonnement|intoxication.{0,20}(grave|medicament|produit)|surdose|overdose/,
   /grossesse.{0,35}(saignement|hemorrag|douleur intense)|enceinte.{0,35}(saigne|hemorrag|douleur intense)/,
 ];
