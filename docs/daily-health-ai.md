@@ -53,13 +53,13 @@ Le démarrage Render existant exécute prisma migrate deploy. La migration ne do
 
 Depuis app/api :
 
-    npm ci
+    npm install --no-audit --no-fund
     npx prisma validate
     npm test
 
 Depuis app/web :
 
-    npm ci
+    npm install --no-audit --no-fund
     npm run build
 
 Les tests IA utilisent exclusivement des chaînes fictives et des clés synthétiques. Ils ne nécessitent aucun appel Cloudflare, aucune clé réelle et aucune donnée de patient.
