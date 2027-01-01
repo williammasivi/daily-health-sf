@@ -45,7 +45,7 @@ export default function Home() {
     let isMounted = true;
     const loadPatients = async () => {
       try {
-        const baseUrl = mainConfig.BACKEND_URL.replace(/\/$/, '');
+        const baseUrl = mainConfig.BACKEND_URL.endsWith("/") ? mainConfig.BACKEND_URL.slice(0, -1) : mainConfig.BACKEND_URL;
         const response = await axios.get(`${baseUrl}/api/patients`, {
           headers: { Authorization: `Bearer ${token}` },
           timeout: 15000,
