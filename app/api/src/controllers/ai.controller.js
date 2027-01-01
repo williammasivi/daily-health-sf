@@ -377,10 +377,25 @@ export default class AIController {
           sendEvent(res, { done: true });
           res.end();
         }
-      } catch {
-        await writeAccessLog({ userId, facilityId, conversationId, action: "message_sent", provider: provider.name, model: provider.model, status: disconnected ? "interrupted" : "provider_error" });
+      } catch (error) {
+        const rateLimited = error.message === "AI_PROVIDER_RATE_LIMITED";
+        const accessDenied = error.message === "AI_PROVIDER_ACCESS_DENIED";
+        await writeAccessLog({
+          userId,
+          facilityId,
+          conversationId,
+          action: "message_sent",
+          provider: provider.name,
+          model: provider.model,
+          status: disconnected ? "interrupted" : rateLimited ? "rate_limited" : "provider_error",
+        });
         if (!disconnected && !res.writableEnded) {
-          sendEvent(res, { error: "Le service IA est momentanément indisponible. Réessayez dans quelques instants." });
+          const message = rateLimited
+            ? "La limite gratuite ou la capacité temporaire de Cloudflare Workers AI est atteinte. Réessayez plus tard ; le quota gratuit se réinitialise quotidiennement selon les limites Cloudflare."
+            : accessDenied
+              ? "Cloudflare refuse l'accès à ce modèle avec la configuration actuelle. Aucun forfait payant ne sera activé ; vérifiez que le modèle choisi est disponible sur l'offre gratuite."
+              : "Le service IA est momentanément indisponible. Réessayez dans quelques instants.";
+          sendEvent(res, { error: message });
           res.end();
         }
       }
