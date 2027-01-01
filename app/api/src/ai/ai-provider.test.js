@@ -48,12 +48,22 @@ test("refuse une configuration fournisseur incomplète", () => {
   assert.throws(() => createAIProvider({ env: {} }), /AI_PROVIDER_NOT_CONFIGURED/);
 });
 
-test("ne divulgue pas le corps d'erreur du fournisseur", async () => {
+test("traduit le quota ou la capacité Cloudflare 429 sans divulguer le corps", async () => {
   const provider = createAIProvider({
     env,
     fetchImpl: async () => ({ ok: false, status: 429, text: async () => "secret provider response" }),
   });
   await assert.rejects(async () => {
     for await (const _part of provider.streamChat({ messages: [] })) {}
-  }, (error) => error.message === "AI_PROVIDER_HTTP_429" && !error.message.includes("secret"));
+  }, (error) => error.message === "AI_PROVIDER_RATE_LIMITED" && !error.message.includes("secret"));
+});
+
+test("identifie un refus d'accès Cloudflare sans exposer la réponse", async () => {
+  const provider = createAIProvider({
+    env,
+    fetchImpl: async () => ({ ok: false, status: 403, text: async () => "secret provider response" }),
+  });
+  await assert.rejects(async () => {
+    for await (const _part of provider.streamChat({ messages: [] })) {}
+  }, (error) => error.message === "AI_PROVIDER_ACCESS_DENIED" && !error.message.includes("secret"));
 });
