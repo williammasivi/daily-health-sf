@@ -287,10 +287,6 @@ export default class AIController {
     const conversationId = access.conversation.conversationId;
     const facilityId = access.conversation.facilityId;
     const mode = req.body?.mode === "team_draft" ? "team_draft" : "general";
-    if (mode === "team_draft" && !facilityId) {
-      return res.status(400).json({ message: "Sélectionnez un établissement pour préparer un brouillon d'équipe.", code: "FACILITY_REQUIRED" });
-    }
-
     if (urgent) {
       try {
         if (!hasPotentialIdentifiers) await saveMessage(conversationId, "USER", parsed.text);
@@ -308,6 +304,9 @@ export default class AIController {
     if (hasPotentialIdentifiers) {
       await writeAccessLog({ userId, facilityId, conversationId, action: "identifier_blocked", status: "blocked" });
       return res.status(422).json({ message: IDENTIFIER_WARNING, code: "IDENTIFIERS_DETECTED" });
+    }
+    if (mode === "team_draft" && !facilityId) {
+      return res.status(400).json({ message: "Sélectionnez un établissement pour préparer un brouillon d'équipe.", code: "FACILITY_REQUIRED" });
     }
     if (isDiagnosisOrPrescriptionRequest(parsed.text)) {
       await saveMessage(conversationId, "USER", parsed.text);
