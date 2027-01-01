@@ -9,6 +9,7 @@ import {
   inspectHealthMessage,
   isDiagnosisOrPrescriptionRequest,
   NON_CLINICAL_REFUSAL,
+  TEAM_DRAFT_INSTRUCTIONS,
   URGENT_RESPONSE,
   validateChatText,
 } from "../ai/ai-safety.js";
@@ -285,6 +286,10 @@ export default class AIController {
     const { urgent, hasPotentialIdentifiers } = inspectHealthMessage(parsed.text);
     const conversationId = access.conversation.conversationId;
     const facilityId = access.conversation.facilityId;
+    const mode = req.body?.mode === "team_draft" ? "team_draft" : "general";
+    if (mode === "team_draft" && !facilityId) {
+      return res.status(400).json({ message: "Sélectionnez un établissement pour préparer un brouillon d'équipe.", code: "FACILITY_REQUIRED" });
+    }
 
     if (urgent) {
       try {
@@ -337,7 +342,9 @@ export default class AIController {
         take: 12,
       });
       const modelMessages = [
-        { role: "system", content: HEALTH_ASSISTANT_INSTRUCTIONS },
+        { role: "system", content: mode === "team_draft"
+          ? `${HEALTH_ASSISTANT_INSTRUCTIONS}\n\n${TEAM_DRAFT_INSTRUCTIONS}`
+          : HEALTH_ASSISTANT_INSTRUCTIONS },
         ...history.reverse().map((message) => ({
           role: message.role.toLowerCase(),
           content: decryptAIMessage(message),
