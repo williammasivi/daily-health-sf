@@ -26,7 +26,7 @@ const modules = [
 export default function Home() {
   const navigate = useNavigate();
   const displayName = localStorage.getItem('userName') || 'Utilisateur';
-  const initials = displayName.split(/\\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+  const initials = displayName.trim().split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('id');
