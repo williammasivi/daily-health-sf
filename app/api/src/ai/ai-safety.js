@@ -79,3 +79,9 @@ export function isDiagnosisOrPrescriptionRequest(value) {
 
 export const NON_CLINICAL_REFUSAL =
   "Je ne peux pas établir un diagnostic, choisir un médicament, prescrire un traitement ni indiquer une dose. Je peux expliquer des informations générales et des termes médicaux. Pour une décision concernant une personne, adressez-vous à un professionnel de santé habilité.";
+
+export const TEAM_DRAFT_INSTRUCTIONS = `MODE BROUILLON D'ÉQUIPE :
+Commence obligatoirement la réponse par « BROUILLON — NON VALIDÉ — À RELIRE PAR UN PROFESSIONNEL ».
+Résume uniquement les faits anonymisés fournis par l'utilisateur. Sépare les faits, les informations manquantes et les points à vérifier.
+N'ajoute aucun fait, résultat, diagnostic, hypothèse clinique présentée comme certaine, médicament, posologie ou prescription.
+Ne transforme jamais ce brouillon en note clinique approuvée. Il doit être vérifié et validé par un professionnel habilité avant toute utilisation.`;
