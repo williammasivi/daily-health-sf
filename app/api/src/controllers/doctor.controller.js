@@ -75,40 +75,24 @@ export default class DoctorController {
    }
 
    static async list(_, res) {
-      /*
-      ===================================================================================
-      LIST ALL DOCTORS
-      ===================================================================================
-      */
       try {
-         const allDoctors = await DoctorModel.findMany({
+         const doctors = await DoctorModel.findMany({
             select: {
                doctorId: true,
+               doctorName: true,
                doctorDescription: true,
                doctorEmail: true,
                doctorPhoneNumber: true,
-               doctorName: true,
-               doctorPassword: false
-            }
+            },
+            orderBy: { created: "desc" },
+            take: 100,
          });
-         if (!allDoctors) {
-            res.send('cannot retrieve all doctors!');
-            return;
-         }
-         res.status(200).json({
-            status: "OK",
-            message: 'retrieve all doctors succesfully',
-            users: allUsers,
-         });
+         return res.status(200).json({ doctors });
       } catch (error) {
-         res.status(400).json({
-            status: "Bad request",
-            message: "failed to retrieve all users",
-            statusCode: 400,
-            error: error.message
+         console.error("Doctor directory retrieval failed:", error);
+         return res.status(503).json({
+            message: "Impossible de charger l'annuaire des professionnels pour le moment.",
          });
-      } finally {
-         await client.$disconnect();
       }
    }
 
