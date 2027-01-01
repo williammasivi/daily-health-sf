@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import client from "../client.js";
 import { createAIProvider } from "../ai/ai-provider.js";
 import { decryptAIMessage, encryptAIMessage } from "../ai/ai-crypto.js";
+import { canManageFacilityMembers, canReadConversation, canWriteInFacility } from "../ai/ai-access.js";
 import {
   HEALTH_ASSISTANT_INSTRUCTIONS,
   IDENTIFIER_WARNING,
@@ -13,8 +14,6 @@ import {
 const PROVIDER = "cloudflare";
 const POLICY_VERSION = process.env.AI_CONSENT_VERSION || "2027-01-v1";
 const DAILY_LIMIT = Math.max(1, Math.min(100, Number(process.env.AI_DAILY_USER_LIMIT) || 20));
-const WRITABLE_ROLES = new Set(["OWNER", "ADMIN", "DOCTOR", "STAFF"]);
-const INVITABLE_ROLES = new Set(["ADMIN", "DOCTOR", "STAFF", "VIEWER"]);
 
 function encryptedMessage(text) {
   return encryptAIMessage(text);
@@ -44,10 +43,10 @@ async function ensureConversationAccess(conversationId, userId) {
     select: { conversationId: true, ownerId: true, facilityId: true, title: true },
   });
   if (!conversation) return { error: "NOT_FOUND" };
-  if (conversation.facilityId) {
-    const membership = await getFacilityMembership(conversation.facilityId, userId);
-    if (!membership) return { error: "FORBIDDEN" };
-  }
+  const membership = conversation.facilityId
+    ? await getFacilityMembership(conversation.facilityId, userId)
+    : null;
+  if (!canReadConversation(conversation, userId, membership)) return { error: "FORBIDDEN" };
   return { conversation };
 }
 
@@ -129,12 +128,12 @@ export default class AIController {
     const facilityId = req.params.facilityId;
     const email = String(req.body?.userEmail || "").trim().toLowerCase();
     const role = String(req.body?.role || "STAFF").toUpperCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !INVITABLE_ROLES.has(role)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !canManageFacilityMembers("OWNER", role)) {
       return res.status(400).json({ message: "Adresse e-mail ou rôle invalide." });
     }
     try {
       const actor = await getFacilityMembership(facilityId, req.auth.userId);
-      if (!actor || !["OWNER", "ADMIN"].includes(actor.role) || (role === "ADMIN" && actor.role !== "OWNER")) {
+      if (!actor || !canManageFacilityMembers(actor.role, role)) {
         return res.status(403).json({ message: "Seul le propriétaire ou un administrateur autorisé peut ajouter un membre." });
       }
       const target = await client.user.findUnique({ where: { userEmail: email }, select: { userId: true, userEmail: true } });
@@ -213,7 +212,7 @@ export default class AIController {
       if (facilityId) {
         const membership = await getFacilityMembership(facilityId, req.auth.userId);
         if (!membership) return res.status(403).json({ message: "Vous n'êtes pas membre de cet établissement." });
-        if (!WRITABLE_ROLES.has(membership.role)) return res.status(403).json({ message: "Votre rôle ne permet pas de démarrer une conversation IA." });
+        if (!canWriteInFacility(membership.role)) return res.status(403).json({ message: "Votre rôle ne permet pas de démarrer une conversation IA." });
       }
       const conversation = await client.aiConversation.create({
         data: { ownerId: req.auth.userId, facilityId },
