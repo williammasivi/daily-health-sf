@@ -41,6 +41,7 @@ model User {
   patients         Patient[]
   horaires         Horaire[]
   healthFacilities HealthFacility[]
+  appointments     Appointment[]
 
   @@map("user")
 }
@@ -99,6 +100,7 @@ model Patient {
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
   owner       User      @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+  appointments Appointment[]
 
   @@index([ownerId])
   @@map("patients")
@@ -129,4 +131,23 @@ model HealthFacility {
   @@index([verification])
   @@index([createdBy])
   @@map("health_facilities")
+}
+
+model Appointment {
+  appointmentId String   @id @default(uuid()) @map("appointment_id")
+  ownerId       String   @map("owner_id")
+  patientId     String?  @map("patient_id")
+  title         String   @db.VarChar(140)
+  startsAt      DateTime @map("starts_at")
+  durationMinutes Int    @default(30) @map("duration_minutes")
+  status        String   @default("PLANIFIE")
+  notes         String?  @db.VarChar(1000)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  owner         User     @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+  patient       Patient? @relation(fields: [patientId], references: [patientId], onDelete: SetNull)
+
+  @@index([ownerId, startsAt])
+  @@index([patientId])
+  @@map("appointments")
 }
