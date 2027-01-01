@@ -40,6 +40,28 @@ export default function Home() {
   const [patientStatus, setPatientStatus] = useState('loading');
   const [appointmentCount, setAppointmentCount] = useState(null);
   const [appointmentStatus, setAppointmentStatus] = useState('loading');
+  const [facilityCount, setFacilityCount] = useState(null);
+  const [facilityStatus, setFacilityStatus] = useState('loading');
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadVerifiedFacilities = async () => {
+      try {
+        const baseUrl = mainConfig.BACKEND_URL.endsWith("/") ? mainConfig.BACKEND_URL.slice(0, -1) : mainConfig.BACKEND_URL;
+        const response = await axios.get(`${baseUrl}/api/health-facilities/count`, { timeout: 15000 });
+        if (!isMounted) return;
+        const count = response.data?.count;
+        if (!Number.isInteger(count) || count < 0) throw new Error('Réponse API invalide');
+        setFacilityCount(count);
+        setFacilityStatus('loaded');
+      } catch (error) {
+        if (!isMounted) return;
+        setFacilityStatus('error');
+      }
+    };
+    loadVerifiedFacilities();
+    return () => { isMounted = false; };
+  }, []);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -111,7 +133,7 @@ export default function Home() {
             <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les patients enregistrés" onClick={() => navigate("/patients")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/patients"); } }}><div className="dh-stat-head"><span>Patients enregistrés</span><span className="dh-stat-icon blue"><FiUsers /></span></div><strong>{patientStatus === 'loaded' ? patientCount : '—'}</strong><small><span className="dh-muted">{patientStatus === 'loading' ? 'Chargement des patients…' : patientStatus === 'loaded' ? 'Patients de votre compte' : patientStatus === 'unauthenticated' ? 'Reconnectez-vous pour consulter vos patients' : 'Impossible de charger les patients. Réessayez.'}</span></small></article>
             <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les rendez-vous" onClick={() => navigate("/appointments")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/appointments"); } }}><div className="dh-stat-head"><span>Rendez-vous aujourd’hui</span><span className="dh-stat-icon teal"><FiCalendar /></span></div><strong>{appointmentStatus === 'loaded' ? appointmentCount : '—'}</strong><small><span className="dh-muted">{appointmentStatus === 'loading' ? 'Chargement des rendez-vous…' : appointmentStatus === 'loaded' ? 'Rendez-vous non annulés' : appointmentStatus === 'unauthenticated' ? 'Reconnectez-vous pour consulter' : 'Données non disponibles'}</span></small></article>
             <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les dossiers médicaux" onClick={() => navigate("/medical-records")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/medical-records"); } }}><div className="dh-stat-head"><span>Dossiers médicaux</span><span className="dh-stat-icon violet"><FiClipboard /></span></div><strong>Ouvrir</strong><small><span className="dh-muted">Consulter les dossiers des patients</span></small></article>
-            <article className="dh-stat"><div className="dh-stat-head"><span>Établissements vérifiés</span><span className="dh-stat-icon amber"><FiMapPin /></span></div><strong>—</strong><small><span className="dh-muted">Registre à constituer</span></small></article>
+            <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les établissements vérifiés" onClick={() => navigate("/pharmacylocator")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/pharmacylocator"); } }}><div className="dh-stat-head"><span>Établissements vérifiés</span><span className="dh-stat-icon amber"><FiMapPin /></span></div><strong>{facilityStatus === 'loaded' ? facilityCount : '—'}</strong><small><span className="dh-muted">{facilityStatus === 'loading' ? 'Chargement du registre…' : facilityStatus === 'loaded' ? 'Structures validées dans l’annuaire' : 'Compteur indisponible. Ouvrir l’annuaire.'}</span></small></article>
           </section>
           <div className="dh-section-heading"><div><div className="dh-eyebrow">VOTRE ÉCOSYSTÈME</div><h2>Les outils de Daily Health</h2><p>Une base modulaire qui évoluera avec les besoins des structures de santé.</p></div><span className="dh-module-count">{filtered.length} modules</span></div>
           <section className="dh-modules">{filtered.map(m => <Link to={m.href} className="dh-module block text-left no-underline" key={m.title}><div className={`dh-module-icon ${m.tone}`}><m.icon /></div><div className="dh-module-tag">{m.tag}</div><h3>{m.title}</h3><p>{m.desc}</p><div className="dh-module-foot"><span>Ouvrir le service</span><FiArrowUpRight /></div></Link>)}</section>

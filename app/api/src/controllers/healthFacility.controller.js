@@ -18,6 +18,12 @@ function validate(body = {}) {
  return{data:{name,type,country,province:province||null,city,address,latitude,longitude,phone:phone||null,email:email||null,website:website||null,openingHours:openingHours||null,services}};
 }
 export default class HealthFacilityController {
+ static async count(req,res){
+  try{
+   const count=await client.healthFacility.count({where:{verification:"VERIFIED"}});
+   return res.status(200).json({count});
+  }catch(error){console.error("Verified facility count failed:",error);return res.status(503).json({message:"Impossible de compter les établissements vérifiés."});}
+ }
  static async list(req,res){
   try{
    const q=String(req.query.q||"").trim().slice(0,100), city=String(req.query.city||"").trim().slice(0,100), type=String(req.query.type||"");
