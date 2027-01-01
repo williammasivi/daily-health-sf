@@ -345,16 +345,19 @@ export default class AIController {
           assistantText += chunk.text;
           sendEvent(res, { text: chunk.text });
         }
-        if (assistantText) await saveMessage(conversationId, "ASSISTANT", assistantText);
-        await client.aiConversation.update({ where: { conversationId }, data: { updatedAt: new Date() } });
-        await writeAccessLog({ userId, facilityId, conversationId, action: "message_sent", provider: provider.name, model: provider.model, status: disconnected ? "interrupted" : "success" });
-        if (!disconnected) {
+        if (assistantText) {
+          await saveMessage(conversationId, "ASSISTANT", assistantText);
+          await client.aiConversation.update({ where: { conversationId }, data: { updatedAt: new Date() } });
+        }
+        await writeAccessLog({ userId, facilityId, conversationId, action: "message_sent", provider: provider.name, model: provider.model, status: disconnected ? "interrupted" : assistantText ? "success" : "empty_response" });
+        if (!disconnected && !res.writableEnded) {
+          if (!assistantText) sendEvent(res, { error: "Le modèle n'a pas fourni de réponse. Réessayez." });
           sendEvent(res, { done: true });
           res.end();
         }
       } catch {
-        await writeAccessLog({ userId, facilityId, conversationId, action: "message_sent", provider: provider.name, model: provider.model, status: "provider_error" });
-        if (!res.writableEnded) {
+        await writeAccessLog({ userId, facilityId, conversationId, action: "message_sent", provider: provider.name, model: provider.model, status: disconnected ? "interrupted" : "provider_error" });
+        if (!disconnected && !res.writableEnded) {
           sendEvent(res, { error: "Le service IA est momentanément indisponible. Réessayez dans quelques instants." });
           res.end();
         }
