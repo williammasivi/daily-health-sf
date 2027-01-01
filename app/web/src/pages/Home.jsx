@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import axios from "axios";
 import mainConfig from "../config/main.config";
 import { Link, useNavigate } from 'react-router-dom';
@@ -126,7 +126,7 @@ export default function Home() {
   const [active, setActive] = useState('Vue d’ensemble');
   const [showNotice, setShowNotice] = useState(true);
   const apiBase = mainConfig.BACKEND_URL.endsWith("/") ? mainConfig.BACKEND_URL.slice(0, -1) : mainConfig.BACKEND_URL;
-  const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('token') || ''}` });
+  const authHeaders = useCallback(() => ({ Authorization: `Bearer ${localStorage.getItem('token') || ''}` }), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,7 +139,7 @@ export default function Home() {
       })
       .catch(() => { if (!cancelled) setUnreadCount(0); });
     return () => { cancelled = true; };
-  }, []);
+  }, [apiBase, authHeaders]);
 
   useEffect(() => {
     if (!searchOpen || query.trim().length < 2) {
@@ -164,7 +164,7 @@ export default function Home() {
       }
     }, 300);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [query, searchOpen]);
+  }, [query, searchOpen, apiBase, authHeaders]);
 
   const openNotifications = async () => {
     setNotificationOpen(value => !value);
@@ -229,7 +229,7 @@ export default function Home() {
     logout();
   };
 
-  const filtered = modules.filter(m => (m.title + ' ' + m.desc).toLowerCase().includes(query.toLowerCase()));
+  const filtered = modules;
 
   return (
     <div className="dh-app">
