@@ -15,7 +15,8 @@ const nav = [
 
 const modules = [
   { title: 'Gestion des patients', desc: 'Enregistrer et consulter les fiches administratives de vos patients.', icon: FiUsers, tone: 'blue', tag: 'Disponible', href: '/patients' },
-  { title: 'Consultations', desc: 'Consulter les professionnels dont les profils sont enregistrés.', icon: FiCalendar, tone: 'teal', tag: 'Annuaire', href: '/consultation' },
+  { title: 'Rendez-vous', desc: 'Créer, consulter et organiser les rendez-vous des patients.', icon: FiCalendar, tone: 'teal', tag: 'Disponible', href: '/appointments' },
+  { title: 'Annuaire des professionnels', desc: 'Consulter les professionnels dont les profils sont enregistrés.', icon: FiUsers, tone: 'blue', tag: 'Annuaire', href: '/consultation' },
   { title: 'Établissements de santé', desc: 'Rechercher les hôpitaux, centres de santé et pharmacies.', icon: FiMapPin, tone: 'amber', tag: 'Annuaire', href: '/pharmacylocator' },
   { title: 'Rappels médicaments', desc: 'Créer et gérer vos rappels personnels.', icon: FiBell, tone: 'violet', tag: 'Disponible', href: '/medicationreminder' },
 ];
@@ -35,6 +36,8 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [patientCount, setPatientCount] = useState(null);
   const [patientStatus, setPatientStatus] = useState('loading');
+  const [appointmentCount, setAppointmentCount] = useState(null);
+  const [appointmentStatus, setAppointmentStatus] = useState('loading');
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -58,6 +61,28 @@ export default function Home() {
       }
     };
     loadPatients();
+    const loadAppointments = async () => {
+      try {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const baseUrl = mainConfig.BACKEND_URL.replace(/\\/$/, '');
+        const response = await axios.get(`${baseUrl}/api/appointments`, {
+          params: { from: start.toISOString(), to: end.toISOString() },
+          headers: { Authorization: `Bearer ${token}` },
+          timeout: 15000,
+        });
+        if (!isMounted) return;
+        const appointments = response.data?.appointments;
+        if (!Array.isArray(appointments)) throw new Error('Réponse API invalide');
+        setAppointmentCount(appointments.filter(item => item.status !== 'ANNULE').length);
+        setAppointmentStatus('loaded');
+      } catch (error) {
+        if (!isMounted) return;
+        setAppointmentStatus(error.response?.status === 401 ? 'unauthenticated' : 'error');
+      }
+    };
+    loadAppointments();
     return () => { isMounted = false; };
   }, []);
   const [query, setQuery] = useState('');
@@ -82,7 +107,7 @@ export default function Home() {
           {showNotice && <section className="dh-notice"><div className="dh-notice-icon"><FiShield /></div><div><strong>Environnement de démonstration</strong><p>Les chiffres et profils affichés ci-dessous sont fictifs. Aucun dossier patient réel n’est utilisé. Les fonctions médicales ne sont pas encore connectées à un système hospitalier.</p></div><button onClick={() => setShowNotice(false)} aria-label="Fermer"><FiX /></button></section>}
           <section className="dh-stats">
             <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les patients enregistrés" onClick={() => navigate("/patients")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/patients"); } }}><div className="dh-stat-head"><span>Patients enregistrés</span><span className="dh-stat-icon blue"><FiUsers /></span></div><strong>{patientStatus === 'loaded' ? patientCount : '—'}</strong><small><span className="dh-muted">{patientStatus === 'loading' ? 'Chargement des patients…' : patientStatus === 'loaded' ? 'Patients de votre compte' : patientStatus === 'unauthenticated' ? 'Reconnectez-vous pour consulter vos patients' : 'Impossible de charger les patients. Réessayez.'}</span></small></article>
-            <article className="dh-stat"><div className="dh-stat-head"><span>Rendez-vous aujourd’hui</span><span className="dh-stat-icon teal"><FiCalendar /></span></div><strong>—</strong><small><span className="dh-muted">Module de rendez-vous non encore connecté</span></small></article>
+            <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les rendez-vous" onClick={() => navigate("/appointments")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/appointments"); } }}><div className="dh-stat-head"><span>Rendez-vous aujourd’hui</span><span className="dh-stat-icon teal"><FiCalendar /></span></div><strong>{appointmentStatus === 'loaded' ? appointmentCount : '—'}</strong><small><span className="dh-muted">{appointmentStatus === 'loading' ? 'Chargement des rendez-vous…' : appointmentStatus === 'loaded' ? 'Rendez-vous non annulés' : appointmentStatus === 'unauthenticated' ? 'Reconnectez-vous pour consulter' : 'Données non disponibles'}</span></small></article>
             <article className="dh-stat"><div className="dh-stat-head"><span>Dossiers médicaux</span><span className="dh-stat-icon violet"><FiClipboard /></span></div><strong>—</strong><small><span className="dh-muted">Module en préparation</span></small></article>
             <article className="dh-stat"><div className="dh-stat-head"><span>Établissements vérifiés</span><span className="dh-stat-icon amber"><FiMapPin /></span></div><strong>—</strong><small><span className="dh-muted">Registre à constituer</span></small></article>
           </section>
