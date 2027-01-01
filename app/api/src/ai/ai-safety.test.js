@@ -6,7 +6,7 @@ import {
   normalizeHealthText,
   URGENT_RESPONSE,
   IDENTIFIER_WARNING,
-  HEALTH_ASSISTANT_INSTRUCTIONS,
+  HEALTH_ASSISTANT_INSTRUCTIONS,\n  isDiagnosisOrPrescriptionRequest,\n  NON_CLINICAL_REFUSAL,
 } from "./ai-safety.js";
 
 test("normalise les accents et la casse en français", () => {
@@ -57,4 +57,12 @@ test("les garde-fous interdisent diagnostic et prescription", () => {
   assert.match(HEALTH_ASSISTANT_INSTRUCTIONS, /NON VALIDÉS/);
   assert.ok(URGENT_RESPONSE.length > 80);
   assert.ok(IDENTIFIER_WARNING.includes("anonymisée"));
+});
+
+test("refuse les demandes directes de diagnostic et de prescription", () => {
+  assert.equal(isDiagnosisOrPrescriptionRequest("Quel diagnostic ai-je ?"), true);
+  assert.equal(isDiagnosisOrPrescriptionRequest("Quel médicament dois-je prendre ?"), true);
+  assert.equal(isDiagnosisOrPrescriptionRequest("Quelle dose en mg dois-je prendre ?"), true);
+  assert.equal(isDiagnosisOrPrescriptionRequest("Que signifie le terme hypertension ?"), false);
+  assert.match(NON_CLINICAL_REFUSAL, /ne peux pas établir un diagnostic/i);
 });
