@@ -84,3 +84,43 @@
 .dh-workspace-link:hover,.dh-workspace-link:focus-visible{color:#247bc0;text-decoration:underline;outline-offset:3px}
 
 .dh-overview-link{color:#172b43;font-weight:800;text-decoration:none;border-radius:4px}.dh-overview-link:hover,.dh-overview-link:focus-visible{color:#176f9b;text-decoration:underline;outline-offset:3px}
+
+/* Interactive workspace search, notifications and account menu. */
+.dh-search-wrap,.dh-notification-wrap,.dh-profile-wrap{position:relative;display:flex;align-items:center}
+.dh-search-toggle{width:36px;height:36px;border-radius:9px}
+.dh-search-toggle:hover,.dh-icon-btn[aria-expanded="true"]{background:#f0f6fb;color:#176f9b}
+.dh-popover{position:absolute;z-index:80;top:calc(100% + 12px);right:0;width:min(390px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;background:#fff;border:1px solid #e1eaf2;border-radius:13px;box-shadow:0 16px 45px #15324b20;padding:15px;color:#29435d}
+.dh-popover-label{display:block;margin-bottom:8px;font-size:12px;font-weight:700;color:#435c74}
+.dh-search-popover>input{width:100%;min-height:42px;border:1px solid #cddbe7;border-radius:9px;padding:9px 12px;font:14px 'DM Sans';outline:none}
+.dh-search-popover>input:focus{border-color:#3989bd;box-shadow:0 0 0 3px #dceefa}
+.dh-popover-hint,.dh-popover-state,.dh-popover-error{margin:12px 2px 4px;font-size:12px;line-height:1.5;color:#8192a2}
+.dh-popover-error{color:#a13e3e}
+.dh-search-results,.dh-notification-list{list-style:none;padding:0;margin:10px 0 0}
+.dh-search-results li+li,.dh-notification-list li+li{border-top:1px solid #edf1f5}
+.dh-search-results a,.dh-notification-list a{display:block;padding:11px 5px;color:inherit;text-decoration:none;border-radius:7px}
+.dh-search-results a:hover,.dh-notification-list a:hover{background:#f6f9fc}
+.dh-search-results strong,.dh-search-results span,.dh-notification-list strong,.dh-notification-list span,.dh-notification-list small{display:block}
+.dh-search-results strong,.dh-notification-list strong{font-size:13px;color:#28445e}
+.dh-search-results span,.dh-notification-list span{font-size:11px;color:#8494a3;margin-top:4px}
+.dh-popover-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dh-popover-heading strong{font-size:14px;color:#29435d}
+.dh-popover-heading button,.dh-notification-list li>button{border:0;background:transparent;color:#176f9b;font:600 11px 'DM Sans';cursor:pointer}
+.dh-notification-list li{padding:4px 2px}
+.dh-notification-list li.is-unread{background:#f5faff;border-radius:8px}
+.dh-notification-list a{padding:9px}
+.dh-notification-list small{margin-top:5px;font-size:10px;color:#9aa8b5}
+.dh-notification-list li>button{margin:0 0 8px 9px}
+.dh-profile-popover{width:min(260px,calc(100vw - 28px));padding:0}
+.dh-profile-summary{padding:15px;border-bottom:1px solid #edf1f5}
+.dh-profile-summary strong,.dh-profile-summary span,.dh-profile-summary small{display:block}
+.dh-profile-summary strong{font-size:13px;color:#28445e}
+.dh-profile-summary span{font-size:12px;color:#7d8e9e;margin-top:4px;overflow-wrap:anywhere}
+.dh-profile-summary small{font-size:10px;color:#9aa8b5;margin-top:5px}
+.dh-profile-popover>a,.dh-profile-popover>button{display:block;width:100%;padding:12px 15px;text-align:left;border:0;background:white;color:#435c74;text-decoration:none;font:600 12px 'DM Sans';cursor:pointer}
+.dh-profile-popover>a:hover,.dh-profile-popover>button:hover{background:#f5f8fb}
+.dh-profile-popover>button{border-top:1px solid #edf1f5;color:#a13e3e}
+@media(max-width:700px){
+ .dh-top-actions{gap:7px}
+ .dh-popover{position:fixed;top:66px;right:10px;width:calc(100vw - 20px);max-height:calc(100vh - 90px)}
+ .dh-search-toggle{width:32px;height:32px}
+}
