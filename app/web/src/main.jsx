@@ -11,6 +11,7 @@ import Contact from "./pages/Contact";
 import Home from "./pages/Home";
 import Patients from "./pages/Patients";
 import Appointments from "./pages/Appointments";
+import MedicalRecords from "./pages/MedicalRecords";
 import PharmacyLocator from "./pages/PharmacyLocator";
 import MedicationReminder from "./pages/MedicationReminder";
 import RegisterPage from "./pages/RegisterPage";
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: "patients", element: <Patients /> },
       { path: "appointments", element: <Appointments /> },
+      { path: "medical-records", element: <MedicalRecords /> },
       { path: "pharmacylocator", element: <PharmacyLocator /> },
       { path: "medicationreminder", element: <MedicationReminder /> },
       { path: "consultation", element: <Consultation /> },
