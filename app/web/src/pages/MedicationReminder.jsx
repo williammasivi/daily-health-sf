@@ -5,6 +5,12 @@ import { FaPlusCircle } from "react-icons/fa";
 import DisplayHoraire from "../components/ui/DisplayHoraire";
 import mainConfig from "../config/main.config";
 
+const api = axios.create({ baseURL: mainConfig.BACKEND_URL.replace(/\/$/, "") });
+const getAuthConfig = () => {
+  const token = localStorage.getItem("token");
+  return token ? { headers: { Authorization: `Bearer ${token}` } } : null;
+};
+
 const MedicationReminder = () => {
   const [reminders, setReminders] = useState([]);
   const [horaireTitle, setHoraireTitle] = useState("");
@@ -14,19 +20,10 @@ const MedicationReminder = () => {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const api = axios.create({
-    baseURL: mainConfig.BACKEND_URL.replace(/\/$/, ""),
-  });
-
-  const authConfig = () => {
-    const token = localStorage.getItem("token");
-    return token ? { headers: { Authorization: `Bearer ${token}` } } : null;
-  };
-
   useEffect(() => {
     let active = true;
     async function loadHoraire() {
-      const config = authConfig();
+      const config = getAuthConfig();
       if (!config) {
         if (active) {
           setError("Votre session a expiré. Reconnectez-vous.");
@@ -70,7 +67,7 @@ const MedicationReminder = () => {
   const addReminder = async () => {
     setError("");
     setMessage("");
-    const config = authConfig();
+    const config = getAuthConfig();
     if (!config) {
       setError("Votre session a expiré. Reconnectez-vous.");
       return;
@@ -100,7 +97,7 @@ const MedicationReminder = () => {
   const deleteHoraire = async (id) => {
     setError("");
     setMessage("");
-    const config = authConfig();
+    const config = getAuthConfig();
     if (!config) {
       setError("Votre session a expiré. Reconnectez-vous.");
       return;
