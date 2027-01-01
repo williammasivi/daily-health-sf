@@ -341,7 +341,7 @@ export default function DailyHealthAI() {
               </button>
 
               <label className="mt-5 block text-xs font-bold uppercase tracking-wide text-slate-500" htmlFor="ai-facility">Espace de travail</label>
-              <select id="ai-facility" value={facilityId || "personal"} onChange={(event) => setFacilityId(event.target.value === "personal" ? "" : event.target.value)}
+              <select id="ai-facility" value={facilityId || "personal"} onChange={(event) => { const nextId = event.target.value === "personal" ? "" : event.target.value; setFacilityId(nextId); if (!nextId || facilities.find((item) => item.facilityId === nextId)?.role === "VIEWER") setMode("general"); }}
                 className="mt-2 w-full rounded-xl border-slate-300 bg-white text-sm focus:border-teal-600 focus:ring-teal-600">
                 <option value="personal">Espace personnel privé</option>
                 {facilities.map((facility) => <option key={facility.facilityId} value={facility.facilityId}>{facility.name} · {facility.role}</option>)}
