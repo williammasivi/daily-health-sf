@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from "axios";
 import mainConfig from "../config/main.config";
 import { Link, useNavigate } from 'react-router-dom';
-import { FiActivity, FiGrid, FiUsers, FiCalendar, FiFileText, FiMapPin, FiMessageCircle, FiSettings, FiSearch, FiBell, FiPlus, FiArrowUpRight, FiHeart, FiClock, FiChevronRight, FiMenu, FiX, FiShield, FiTrendingUp, FiClipboard, FiLogOut } from 'react-icons/fi';
+import { FiActivity, FiGrid, FiUsers, FiCalendar, FiMapPin, FiSettings, FiSearch, FiBell, FiPlus, FiArrowUpRight, FiHeart, FiClock, FiChevronRight, FiMenu, FiX, FiShield, FiTrendingUp, FiClipboard, FiLogOut } from 'react-icons/fi';
 
 const nav = [
   { label: 'Vue d’ensemble', icon: FiGrid, href: '/' },
