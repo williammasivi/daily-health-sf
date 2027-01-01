@@ -4,6 +4,7 @@ import tada from "../assets/sounds/Stand Still _ Step Up_ High Water (Official S
 import { FaPlusCircle } from "react-icons/fa";
 import DisplayHoraire from "../components/ui/DisplayHoraire";
 import mainConfig from "../config/main.config";
+import MedicationPushNotifications from "../components/MedicationPushNotifications";
 
 const api = axios.create({ baseURL: mainConfig.BACKEND_URL.replace(/\/$/, "") });
 const getAuthConfig = () => {
@@ -148,8 +149,9 @@ const MedicationReminder = () => {
       <header className="mb-6">
         <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Organisation personnelle</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Rappels de médicaments</h1>
-        <p className="mt-2 text-sm text-gray-600">Ajoutez et gérez vos horaires de rappel. Les alertes sonores fonctionnent lorsque cette page reste ouverte.</p>
+        <p className="mt-2 text-sm text-gray-600">Ajoutez et gérez vos horaires. Activez les notifications sur votre téléphone pour recevoir les alertes lorsque la page est fermée.</p>
       </header>
+      <MedicationPushNotifications />
       {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {message && <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">{message}</p>}
       <form onSubmit={addOrUpdateReminder} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
@@ -193,7 +195,7 @@ const MedicationReminder = () => {
               ))}
         </ul>
       </section>
-      <p className="mt-6 text-xs text-gray-500">Important : ces rappels ne remplacent pas une prescription médicale. Pour l'instant, une alerte sonore n'est possible que si cette page est ouverte et que le navigateur autorise le son.</p>
+      <p className="mt-6 text-xs text-gray-500">Important : ces rappels ne remplacent pas une prescription médicale. Les notifications Push nécessitent une connexion Internet, l'autorisation du navigateur et un service de distribution actif.</p>
     </main>
   );
 };
