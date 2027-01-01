@@ -45,10 +45,10 @@ model User {
   appointments     Appointment[]
   medicalRecords   MedicalRecord[]
   facilityMemberships FacilityMember[]
-  aiConversations AIConversation[]
-  aiConsents AIConsent[]
-  aiUsageCounters AIUsageCounter[]
-  aiAccessLogs AIAccessLog[]
+  aiConversations AiConversation[]
+  aiConsents AiConsent[]
+  aiUsageCounters AiUsageCounter[]
+  aiAccessLogs AiAccessLog[]
 
   @@map("user")
 }
@@ -136,8 +136,8 @@ model HealthFacility {
   updatedAt    DateTime             @updatedAt @map("updated_at")
   creator      User                 @relation(fields: [createdBy], references: [userId], onDelete: Restrict)
   members      FacilityMember[]
-  aiConversations AIConversation[]
-  aiAccessLogs AIAccessLog[]
+  aiConversations AiConversation[]
+  aiAccessLogs AiAccessLog[]
 
   @@index([city, type])
   @@index([verification])
@@ -237,7 +237,7 @@ model FacilityMember {
   @@map("facility_memberships")
 }
 
-model AIConversation {
+model AiConversation {
   conversationId String       @id @default(uuid()) @map("conversation_id")
   ownerId        String       @map("owner_id")
   facilityId     String?      @map("facility_id")
@@ -246,13 +246,13 @@ model AIConversation {
   updatedAt      DateTime     @updatedAt @map("updated_at")
   owner          User         @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
   facility       HealthFacility? @relation(fields: [facilityId], references: [facilityId], onDelete: Cascade)
-  messages       AIMessage[]
+  messages       AiMessage[]
 
   @@index([ownerId, facilityId, updatedAt])
   @@map("ai_conversations")
 }
 
-model AIMessage {
+model AiMessage {
   messageId      String        @id @default(uuid()) @map("message_id")
   conversationId String        @map("conversation_id")
   role           AiMessageRole
@@ -260,13 +260,13 @@ model AIMessage {
   iv             String        @db.VarChar(32)
   authTag        String        @map("auth_tag") @db.VarChar(32)
   createdAt      DateTime      @default(now()) @map("created_at")
-  conversation   AIConversation @relation(fields: [conversationId], references: [conversationId], onDelete: Cascade)
+  conversation   AiConversation @relation(fields: [conversationId], references: [conversationId], onDelete: Cascade)
 
   @@index([conversationId, createdAt])
   @@map("ai_messages")
 }
 
-model AIConsent {
+model AiConsent {
   consentId     String    @id @default(uuid()) @map("consent_id")
   userId        String    @map("user_id")
   provider      String    @db.VarChar(40)
@@ -280,7 +280,7 @@ model AIConsent {
   @@map("ai_consents")
 }
 
-model AIUsageCounter {
+model AiUsageCounter {
   counterId    String   @id @default(uuid()) @map("counter_id")
   userId       String   @map("user_id")
   usageDate    DateTime @db.Date @map("usage_date")
@@ -291,7 +291,7 @@ model AIUsageCounter {
   @@map("ai_usage_counters")
 }
 
-model AIAccessLog {
+model AiAccessLog {
   logId         String          @id @default(uuid()) @map("log_id")
   userId        String          @map("user_id")
   facilityId    String?         @map("facility_id")
