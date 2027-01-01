@@ -246,6 +246,7 @@ export default function DailyHealthAI() {
 
       if (!response.ok) {
         const data = await readJson(response);
+        setInput(text);
         throw new Error(data.message || "La réponse de l'assistant est indisponible.");
       }
 
@@ -281,6 +282,7 @@ export default function DailyHealthAI() {
       await refreshConversations();
     } catch (requestError) {
       if (requestError.name !== "AbortError") {
+        setInput((current) => current || text);
         setError(requestError.message || "Connexion au service impossible.");
         if (!navigator.onLine) setOnline(false);
       }
