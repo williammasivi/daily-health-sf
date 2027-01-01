@@ -7,6 +7,8 @@ import {
   HEALTH_ASSISTANT_INSTRUCTIONS,
   IDENTIFIER_WARNING,
   inspectHealthMessage,
+  isDiagnosisOrPrescriptionRequest,
+  NON_CLINICAL_REFUSAL,
   URGENT_RESPONSE,
   validateChatText,
 } from "../ai/ai-safety.js";
