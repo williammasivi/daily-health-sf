@@ -44,6 +44,11 @@ model User {
   healthFacilities HealthFacility[]
   appointments     Appointment[]
   medicalRecords   MedicalRecord[]
+  facilityMemberships FacilityMember[]
+  aiConversations AIConversation[]
+  aiConsents AIConsent[]
+  aiUsageCounters AIUsageCounter[]
+  aiAccessLogs AIAccessLog[]
 
   @@map("user")
 }
@@ -130,6 +135,9 @@ model HealthFacility {
   createdAt    DateTime             @default(now()) @map("created_at")
   updatedAt    DateTime             @updatedAt @map("updated_at")
   creator      User                 @relation(fields: [createdBy], references: [userId], onDelete: Restrict)
+  members      FacilityMember[]
+  aiConversations AIConversation[]
+  aiAccessLogs AIAccessLog[]
 
   @@index([city, type])
   @@index([verification])
@@ -199,4 +207,106 @@ model NotificationDelivery {
 
   @@unique([horaireId, deliveryDate])
   @@map("notification_deliveries")
+}
+
+
+enum FacilityMemberRole {
+  OWNER
+  ADMIN
+  DOCTOR
+  STAFF
+  VIEWER
+}
+
+enum AiMessageRole {
+  USER
+  ASSISTANT
+}
+
+model FacilityMember {
+  membershipId String             @id @default(uuid()) @map("membership_id")
+  facilityId   String             @map("facility_id")
+  userId       String             @map("user_id")
+  role         FacilityMemberRole @default(STAFF)
+  createdAt    DateTime           @default(now()) @map("created_at")
+  facility     HealthFacility     @relation(fields: [facilityId], references: [facilityId], onDelete: Cascade)
+  user         User               @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([facilityId, userId])
+  @@index([userId])
+  @@map("facility_memberships")
+}
+
+model AIConversation {
+  conversationId String       @id @default(uuid()) @map("conversation_id")
+  ownerId        String       @map("owner_id")
+  facilityId     String?      @map("facility_id")
+  title          String       @default("Nouvelle conversation") @db.VarChar(120)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  owner          User         @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+  facility       HealthFacility? @relation(fields: [facilityId], references: [facilityId], onDelete: Cascade)
+  messages       AIMessage[]
+
+  @@index([ownerId, facilityId, updatedAt])
+  @@map("ai_conversations")
+}
+
+model AIMessage {
+  messageId      String        @id @default(uuid()) @map("message_id")
+  conversationId String        @map("conversation_id")
+  role           AiMessageRole
+  ciphertext     String        @db.Text
+  iv             String        @db.VarChar(32)
+  authTag        String        @map("auth_tag") @db.VarChar(32)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  conversation   AIConversation @relation(fields: [conversationId], references: [conversationId], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+model AIConsent {
+  consentId     String    @id @default(uuid()) @map("consent_id")
+  userId        String    @map("user_id")
+  provider      String    @db.VarChar(40)
+  policyVersion String    @map("policy_version") @db.VarChar(40)
+  consentedAt   DateTime  @default(now()) @map("consented_at")
+  revokedAt     DateTime? @map("revoked_at")
+  user          User      @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([userId, provider, policyVersion])
+  @@index([userId, provider, revokedAt])
+  @@map("ai_consents")
+}
+
+model AIUsageCounter {
+  counterId    String   @id @default(uuid()) @map("counter_id")
+  userId       String   @map("user_id")
+  usageDate    DateTime @db.Date @map("usage_date")
+  requestCount Int      @default(0) @map("request_count")
+  user         User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([userId, usageDate])
+  @@map("ai_usage_counters")
+}
+
+model AIAccessLog {
+  logId         String          @id @default(uuid()) @map("log_id")
+  userId        String          @map("user_id")
+  facilityId    String?         @map("facility_id")
+  conversationId String?        @map("conversation_id")
+  action        String          @db.VarChar(40)
+  provider      String?         @db.VarChar(40)
+  model         String?         @db.VarChar(120)
+  status        String          @db.VarChar(24)
+  inputTokens   Int?            @map("input_tokens")
+  outputTokens  Int?            @map("output_tokens")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  user          User            @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  facility      HealthFacility? @relation(fields: [facilityId], references: [facilityId], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([facilityId, createdAt])
+  @@map("ai_access_logs")
 }
