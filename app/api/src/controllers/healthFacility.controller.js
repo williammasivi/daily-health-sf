@@ -28,6 +28,14 @@ export default class HealthFacilityController {
    return res.status(200).json({facilities});
   }catch(error){console.error("Health facility list failed:",error);return res.status(503).json({message:"Impossible de charger les établissements pour le moment."});}
  }
+ static async mine(req,res){
+  try{
+   const facilities=await client.healthFacility.findMany({where:{createdBy:req.auth.userId},orderBy:{createdAt:"desc"},take:100,
+    select:{facilityId:true,name:true,type:true,country:true,province:true,city:true,address:true,latitude:true,longitude:true,phone:true,email:true,website:true,services:true,openingHours:true,verification:true,createdBy:true}});
+   return res.status(200).json({facilities});
+  }catch(error){console.error("My facilities list failed:",error);return res.status(503).json({message:"Impossible de charger vos propositions."});}
+ }
+
  static async pending(req,res){
   try{
    const facilities=await client.healthFacility.findMany({where:{verification:"PENDING"},orderBy:{createdAt:"asc"},take:200,
