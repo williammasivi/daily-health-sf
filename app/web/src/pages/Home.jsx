@@ -264,7 +264,7 @@ export default function Home() {
             <div className="dh-profile-wrap">
               <button className="dh-top-avatar" type="button" aria-label="Ouvrir le menu du compte" aria-expanded={profileOpen} onClick={openProfile}>{initials}</button>
               {profileOpen && <div className="dh-popover dh-profile-popover">
-                <div className="dh-profile-summary"><strong>Mon profil</strong><span>{profile?.userName || displayName}</span><span>{profile?.userEmail || localStorage.getItem('userEmail') || ''}</span>{profile?.role && <small>{profile.role}</small>}</div>
+                <div className="dh-profile-summary"><strong>{profile?.userName || displayName}</strong><span>{profile?.userEmail || localStorage.getItem('userEmail') || ''}</span>{profile?.role && <small>{profile.role}</small>}</div>
                 {profileLoading && <p className="dh-popover-state">Chargement du profil…</p>}
                 {profileError && <p className="dh-popover-error" role="alert">{profileError}</p>}
                 <Link to="/profile" onClick={() => setProfileOpen(false)}>Mon profil</Link>
