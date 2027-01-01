@@ -35,6 +35,8 @@ jobs:
         run: npx prisma validate
         env:
           DATABASE_URL: postgresql://test:test@127.0.0.1:5432/daily_health_test?schema=public
+      - name: Check backend JavaScript syntax
+        run: find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Run backend tests (synthetic data only)
         run: npm test
 
