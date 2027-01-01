@@ -125,7 +125,7 @@ export default function Home() {
   const [profileError, setProfileError] = useState('');
   const [active, setActive] = useState('Vue d’ensemble');
   const [showNotice, setShowNotice] = useState(true);
-  const apiBase = mainConfig.BACKEND_URL.replace(/\\/$/, '');
+  const apiBase = mainConfig.BACKEND_URL.endsWith("/") ? mainConfig.BACKEND_URL.slice(0, -1) : mainConfig.BACKEND_URL;
   const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('token') || ''}` });
 
   useEffect(() => {
