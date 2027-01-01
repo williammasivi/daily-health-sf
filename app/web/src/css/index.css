@@ -75,3 +75,5 @@
  .dh-primary{font-size:14px;padding:12px 15px}
  .dh-nav a svg{font-size:20px}
 }
+
+.dh-stat-clickable{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.dh-stat-clickable:hover,.dh-stat-clickable:focus-visible{transform:translateY(-2px);border-color:#9cc9e8;box-shadow:0 8px 22px #17345212;outline:none}.dh-stat-clickable:focus-visible{outline:3px solid #9cc9e8;outline-offset:3px}
