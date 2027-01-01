@@ -39,7 +39,7 @@ export default function Home() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) { setPatientStatus('unauthenticated'); return; }
-    let active = true;
+    let isMounted = true;
     const loadPatients = async () => {
       try {
         const baseUrl = mainConfig.BACKEND_URL.replace(/\/$/, '');
@@ -47,7 +47,7 @@ export default function Home() {
           headers: { Authorization: `Bearer ${token}` },
           timeout: 15000,
         });
-        if (!active) return;
+        if (!isMounted) return;
         const patients = response.data?.patients;
         if (!Array.isArray(patients)) throw new Error('Réponse API invalide');
         setPatientCount(patients.length);
@@ -58,7 +58,7 @@ export default function Home() {
       }
     };
     loadPatients();
-    return () => { active = false; };
+    return () => { isMounted = false; };
   }, []);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState('Vue d’ensemble');
