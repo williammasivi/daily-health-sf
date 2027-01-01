@@ -4,6 +4,7 @@ import { FiActivity, FiBell, FiCalendar, FiHome, FiMapPin, FiSettings, FiUsers }
 
 const links = [
   { to: "/patients", label: "Patients", icon: FiUsers },
+  { to: "/appointments", label: "Rendez-vous", icon: FiCalendar },
   { to: "/consultation", label: "Consultations", icon: FiCalendar },
   { to: "/pharmacylocator", label: "Établissements", icon: FiMapPin },
   { to: "/medicationreminder", label: "Rappels", icon: FiBell },
