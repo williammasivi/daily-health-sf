@@ -302,6 +302,12 @@ export default class AIController {
       await writeAccessLog({ userId, facilityId, conversationId, action: "identifier_blocked", status: "blocked" });
       return res.status(422).json({ message: IDENTIFIER_WARNING, code: "IDENTIFIERS_DETECTED" });
     }
+    if (req.body?.confirmAnonymized !== true) {
+      return res.status(428).json({
+        message: "Confirmez que ce message ne contient aucune donnée permettant d'identifier une personne.",
+        code: "ANONYMIZATION_CONFIRMATION_REQUIRED",
+      });
+    }
 
     try {
       if (!(await currentConsent(userId))) {
