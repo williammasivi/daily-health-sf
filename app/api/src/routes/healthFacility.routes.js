@@ -6,4 +6,6 @@ router.get("/api/health-facilities/pending",AuthController.requireSignin,AuthCon
 router.patch("/api/health-facilities/:facilityId/verification",AuthController.requireSignin,AuthController.requireAdmin,HealthFacilityController.setVerification);
 router.get("/api/health-facilities",HealthFacilityController.list);
 router.post("/api/health-facilities",AuthController.requireSignin,HealthFacilityController.create);
+router.put("/api/health-facilities/:facilityId",AuthController.requireSignin,HealthFacilityController.update);
+router.delete("/api/health-facilities/:facilityId",AuthController.requireSignin,HealthFacilityController.remove);
 export default router;
