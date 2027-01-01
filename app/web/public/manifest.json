@@ -1,0 +1,12 @@
+{
+  "id": "/",
+  "name": "Daily Health",
+  "short_name": "Daily Health",
+  "description": "Votre espace santé et vos rappels de médicaments.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#176db5"
+}
