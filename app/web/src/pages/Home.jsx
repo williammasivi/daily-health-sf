@@ -7,17 +7,17 @@ import { FiActivity, FiGrid, FiUsers, FiCalendar, FiFileText, FiMapPin, FiMessag
 const nav = [
   { label: 'Vue d’ensemble', icon: FiGrid, href: '/' },
   { label: 'Patients', icon: FiUsers, href: '/patients' },
-  { label: 'Rendez-vous', icon: FiCalendar, href: '/appointments' },
-  { label: 'Dossiers médicaux', icon: FiFileText, href: '/records' },
+  { label: 'Consultations', icon: FiCalendar, href: '/consultation' },
   { label: 'Établissements', icon: FiMapPin, href: '/pharmacylocator' },
-  { label: 'Daily Health AI', icon: FiMessageCircle, href: '/ai' },
+  { label: 'Rappels médicaments', icon: FiBell, href: '/medicationreminder' },
+  { label: 'Paramètres', icon: FiSettings, href: '/settings' },
 ];
 
 const modules = [
-  { title: 'Gestion des patients', desc: 'Admissions, profils et suivi des patients', icon: FiUsers, tone: 'blue', tag: 'Socle HIS' },
-  { title: 'Rendez-vous', desc: 'Planification et agenda des consultations', icon: FiCalendar, tone: 'teal', tag: 'Organisation' },
-  { title: 'Dossiers médicaux', desc: 'Historique et documents de santé', icon: FiFileText, tone: 'violet', tag: 'Données' },
-  { title: 'Établissements de santé', desc: 'Structures, services et localisation', icon: FiMapPin, tone: 'amber', tag: 'Réseau' },
+  { title: 'Gestion des patients', desc: 'Enregistrer et consulter les fiches administratives de vos patients.', icon: FiUsers, tone: 'blue', tag: 'Disponible', href: '/patients' },
+  { title: 'Consultations', desc: 'Consulter les professionnels dont les profils sont enregistrés.', icon: FiCalendar, tone: 'teal', tag: 'Annuaire', href: '/consultation' },
+  { title: 'Établissements de santé', desc: 'Rechercher les hôpitaux, centres de santé et pharmacies.', icon: FiMapPin, tone: 'amber', tag: 'Annuaire', href: '/pharmacylocator' },
+  { title: 'Rappels médicaments', desc: 'Créer et gérer vos rappels personnels.', icon: FiBell, tone: 'violet', tag: 'Disponible', href: '/medicationreminder' },
 ];
 
 export default function Home() {
@@ -87,7 +87,7 @@ export default function Home() {
             <article className="dh-stat"><div className="dh-stat-head"><span>Établissements vérifiés</span><span className="dh-stat-icon amber"><FiMapPin /></span></div><strong>—</strong><small><span className="dh-muted">Registre à constituer</span></small></article>
           </section>
           <div className="dh-section-heading"><div><div className="dh-eyebrow">VOTRE ÉCOSYSTÈME</div><h2>Les outils de Daily Health</h2><p>Une base modulaire qui évoluera avec les besoins des structures de santé.</p></div><span className="dh-module-count">{filtered.length} modules</span></div>
-          <section className="dh-modules">{filtered.map(m => <article className="dh-module" key={m.title}><div className={`dh-module-icon ${m.tone}`}><m.icon /></div><div className="dh-module-tag">{m.tag}</div><h3>{m.title}</h3><p>{m.desc}</p><div className="dh-module-foot"><span>En conception</span><FiArrowUpRight /></div></article>)}</section>
+          <section className="dh-modules">{filtered.map(m => <Link to={m.href} className="dh-module block text-left no-underline" key={m.title}><div className={`dh-module-icon ${m.tone}`}><m.icon /></div><div className="dh-module-tag">{m.tag}</div><h3>{m.title}</h3><p>{m.desc}</p><div className="dh-module-foot"><span>Ouvrir le service</span><FiArrowUpRight /></div></Link>)}</section>
           {filtered.length === 0 && <div className="dh-empty">Aucun module ne correspond à « {query} ».</div>}
           <section className="dh-bottom-grid"><article className="dh-panel dh-ai-panel"><div className="dh-ai-symbol"><FiActivity /></div><div><div className="dh-eyebrow">INTELLIGENCE CENTRALE</div><h2>Daily Health AI</h2><p>Un assistant conçu pour aider à comprendre l’information de santé et soutenir les équipes, sans remplacer le jugement des professionnels.</p><span className="dh-status"><i /> Architecture en préparation</span></div><span className="dh-ai-orbit" /></article><article className="dh-panel dh-roadmap"><div className="dh-eyebrow">PROCHAINES ÉTAPES</div><h3>Construire sur des bases fiables</h3><div className="dh-roadmap-item"><span>01</span><div><strong>Fondations & sécurité</strong><small>Architecture, accès et protection des données</small></div><FiChevronRight /></div><div className="dh-roadmap-item"><span>02</span><div><strong>Gestion hospitalière (HIS)</strong><small>Patients, admissions, consultations et dossiers</small></div><FiChevronRight /></div><div className="dh-roadmap-item"><span>03</span><div><strong>Applications mobiles</strong><small>Android et iOS, avec fonctions hors ligne adaptées</small></div><FiChevronRight /></div></article></section>
           <footer className="dh-footer"><span>© 2026 Daily Health · Conçu pour améliorer l’accès aux soins.</span><span><FiHeart /> La technologie au service de la santé.</span></footer>
