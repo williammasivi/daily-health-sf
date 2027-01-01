@@ -128,6 +128,15 @@ export default class PushController {
           await client.notificationDelivery.create({
             data: { horaireId: reminder.horaireId, deliveryDate: date },
           });
+          await client.notification.create({
+            data: {
+              ownerId: reminder.ownerId,
+              title: "Rappel de médicament envoyé",
+              body: "Votre rappel « " + reminder.horaireTitle + " » a été envoyé sur vos appareils.",
+              type: "medication-reminder",
+              href: "/medicationreminder",
+            },
+          }).catch((error) => console.error("Medication notification inbox write failed:", error));
           sent += delivered;
         }
       }
