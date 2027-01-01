@@ -5,7 +5,7 @@
   "buildCommand": "npm run build --prefix app/web",
   "outputDirectory": "app/web/dist",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://daily-health-api-new.onrender.com/$1" },
+    { "source": "/api/:path*", "destination": "https://daily-health-api-new.onrender.com/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
