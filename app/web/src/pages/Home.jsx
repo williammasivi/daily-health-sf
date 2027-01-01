@@ -53,7 +53,7 @@ export default function Home() {
         setPatientCount(patients.length);
         setPatientStatus('loaded');
       } catch (error) {
-        if (!active) return;
+        if (!isMounted) return;
         setPatientStatus(error.response?.status === 401 ? 'unauthenticated' : 'error');
       }
     };
@@ -81,7 +81,7 @@ export default function Home() {
           <div className="dh-welcome-row"><div><div className="dh-eyebrow"><span className="dh-live-dot" /> PLATEFORME DE SANTÉ INTÉGRÉE</div><h1>Bonjour, bienvenue sur <span>Daily Health.</span></h1><p>Un espace central pour organiser les soins, les équipes et le parcours patient.</p></div><button className="dh-primary" onClick={() => navigate('/patients')}><FiPlus /> Nouveau patient</button></div>
           {showNotice && <section className="dh-notice"><div className="dh-notice-icon"><FiShield /></div><div><strong>Environnement de démonstration</strong><p>Les chiffres et profils affichés ci-dessous sont fictifs. Aucun dossier patient réel n’est utilisé. Les fonctions médicales ne sont pas encore connectées à un système hospitalier.</p></div><button onClick={() => setShowNotice(false)} aria-label="Fermer"><FiX /></button></section>}
           <section className="dh-stats">
-            <article className="dh-stat"><div className="dh-stat-head"><span>Patients enregistrés</span><span className="dh-stat-icon blue"><FiUsers /></span></div><strong>{patientStatus === 'loaded' ? patientCount : '—'}</strong><small><span className="dh-muted">{patientStatus === 'loading' ? 'Chargement des patients…' : patientStatus === 'loaded' ? 'Patients de votre compte' : patientStatus === 'unauthenticated' ? 'Reconnectez-vous pour consulter vos patients' : 'Impossible de charger les patients. Réessayez.'}</span></small></article>
+            <article className="dh-stat dh-stat-clickable" role="button" tabIndex={0} aria-label="Ouvrir les patients enregistrés" onClick={() => navigate("/patients")} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); navigate("/patients"); } }}><div className="dh-stat-head"><span>Patients enregistrés</span><span className="dh-stat-icon blue"><FiUsers /></span></div><strong>{patientStatus === 'loaded' ? patientCount : '—'}</strong><small><span className="dh-muted">{patientStatus === 'loading' ? 'Chargement des patients…' : patientStatus === 'loaded' ? 'Patients de votre compte' : patientStatus === 'unauthenticated' ? 'Reconnectez-vous pour consulter vos patients' : 'Impossible de charger les patients. Réessayez.'}</span></small></article>
             <article className="dh-stat"><div className="dh-stat-head"><span>Rendez-vous aujourd’hui</span><span className="dh-stat-icon teal"><FiCalendar /></span></div><strong>—</strong><small><span className="dh-muted">Module de rendez-vous non encore connecté</span></small></article>
             <article className="dh-stat"><div className="dh-stat-head"><span>Dossiers médicaux</span><span className="dh-stat-icon violet"><FiClipboard /></span></div><strong>—</strong><small><span className="dh-muted">Module en préparation</span></small></article>
             <article className="dh-stat"><div className="dh-stat-head"><span>Établissements vérifiés</span><span className="dh-stat-icon amber"><FiMapPin /></span></div><strong>—</strong><small><span className="dh-muted">Registre à constituer</span></small></article>
