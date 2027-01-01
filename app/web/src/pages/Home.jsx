@@ -66,7 +66,7 @@ export default function Home() {
         const now = new Date();
         const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-        const baseUrl = mainConfig.BACKEND_URL.replace(/\\/$/, '');
+        const baseUrl = mainConfig.BACKEND_URL.endsWith("/") ? mainConfig.BACKEND_URL.slice(0, -1) : mainConfig.BACKEND_URL;
         const response = await axios.get(`${baseUrl}/api/appointments`, {
           params: { from: start.toISOString(), to: end.toISOString() },
           headers: { Authorization: `Bearer ${token}` },
