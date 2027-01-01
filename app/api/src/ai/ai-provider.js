@@ -38,6 +38,14 @@ export function createAIProvider({
         signal,
       });
 
+      if (response.status === 429) {
+        // Cloudflare uses 429 for exhausted quotas and temporary capacity limits.
+        // Do not expose provider response bodies or internal account details.
+        throw new Error("AI_PROVIDER_RATE_LIMITED");
+      }
+      if (response.status === 403) {
+        throw new Error("AI_PROVIDER_ACCESS_DENIED");
+      }
       if (!response.ok) {
         // Never expose the provider's response body: it can contain request details.
         throw new Error(`AI_PROVIDER_HTTP_${response.status}`);
