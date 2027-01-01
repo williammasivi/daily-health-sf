@@ -39,6 +39,7 @@ model User {
   created          DateTime          @default(now())
   role             Role              @default(USER)
   patients         Patient[]
+  horaires         Horaire[]
   healthFacilities HealthFacility[]
 
   @@map("user")
@@ -58,10 +59,13 @@ model Doctor {
 }
 
 model Horaire {
-  horaireId    String @id @unique @default(uuid()) @map("horaire_id")
-  horaireTitle String @map("horaire_title")
+  horaireId    String  @id @unique @default(uuid()) @map("horaire_id")
+  horaireTitle String  @map("horaire_title")
   heures       String
+  ownerId      String? @map("owner_id")
+  owner        User?   @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
 
+  @@index([ownerId])
   @@map("horaire")
 }
 
