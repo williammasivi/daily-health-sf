@@ -16,6 +16,7 @@ const identifierPatterns = [
   { type: "identity_number", pattern: /\b\d{8,}\b/ },
   { type: "explicit_name", pattern: /\b(?:je m['’]appelle|mon nom est|le patient s['’]appelle|la patiente s['’]appelle)\s+[\p{L}' -]{2,60}/iu },
   { type: "explicit_birth_date", pattern: /\b(?:né|nee|né[e]? le|date de naissance|né[e]? en)\s*[:le]*\s*\d{1,2}[/-]\d{1,2}[/-]\d{2,4}/iu },
+  { type: "explicit_address", pattern: /\\b(?:mon adresse|adresse du patient|j\\x27habite|domicilie a|domiciliée a)\\b|\\b\\d{1,4}\\s+(?:rue|avenue|boulevard|route)\\b/i },
 ];
 
 export function normalizeHealthText(value) {
