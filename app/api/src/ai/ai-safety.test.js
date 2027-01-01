@@ -39,7 +39,7 @@ test("repère les identifiants synthétiques sans conserver leur contenu", () =>
   assert.equal(JSON.stringify(result).includes("test@example.invalid"), false);
 });
 
-test("valide la longueur et le contenu du message", () => {
+test("repère une adresse explicitement fournie", () => {\n  const result = inspectHealthMessage("Adresse du patient : 123 rue Fictive");\n  assert.ok(result.identifiers.includes("explicit_address"));\n});\n\ntest("valide la longueur et le contenu du message", () => {
   assert.deepEqual(validateChatText("  Bonjour  "), { valid: true, text: "Bonjour" });
   assert.equal(validateChatText("   ").reason, "empty");
   assert.equal(validateChatText("x".repeat(4001)).reason, "too_long");
