@@ -36,6 +36,7 @@ export default function DailyHealthAI() {
   const [conversationId, setConversationId] = useState("");
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
+  const [anonymizedConfirmed, setAnonymizedConfirmed] = useState(false);
   const [consent, setConsent] = useState(false);
   const [consentBusy, setConsentBusy] = useState(false);
   const [loadingPage, setLoadingPage] = useState(true);
@@ -213,6 +214,8 @@ export default function DailyHealthAI() {
     setError("");
     setNotice("");
     setInput("");
+    const confirmedForThisMessage = anonymizedConfirmed;
+    setAnonymizedConfirmed(false);
     setBusy(true);
 
     let activeConversationId = conversationId;
@@ -237,7 +240,7 @@ export default function DailyHealthAI() {
       const response = await fetch(`${API}/api/ai/conversations/${encodeURIComponent(activeConversationId)}/messages`, {
         method: "POST",
         headers: { ...authHeaders(), "Content-Type": "application/json", Accept: "text/event-stream" },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, confirmAnonymized: confirmedForThisMessage }),
         signal: abortController.signal,
       });
 
@@ -417,7 +420,7 @@ export default function DailyHealthAI() {
                     <p className="mt-2 text-sm leading-6 text-slate-500">Posez une question générale, demandez une explication ou préparez un brouillon qui devra être validé par un professionnel.</p>
                     <div className="mt-5 grid gap-2 sm:grid-cols-2">
                       {STARTERS.map((starter) => (
-                        <button key={starter} type="button" disabled={busy || !online} onClick={() => sendText(starter)}
+                        <button key={starter} type="button" disabled={busy || !online || !consent || !anonymizedConfirmed} onClick={() => sendText(starter)}
                           className="rounded-xl border border-slate-200 bg-white p-3 text-left text-sm text-slate-700 hover:border-teal-300 hover:bg-teal-50 disabled:opacity-50">{starter}</button>
                       ))}
                     </div>
@@ -443,10 +446,17 @@ export default function DailyHealthAI() {
               {!online && <div className="mx-4 mb-3 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-600 sm:mx-6">Connexion interrompue. Vos conversations déjà chargées restent visibles. Reconnectez-vous pour envoyer un message.</div>}
 
               <form onSubmit={(event) => { event.preventDefault(); sendText(); }} className="flex items-end gap-2 border-t border-slate-200 bg-white p-3 sm:p-5">
-                <textarea value={input} onChange={(event) => setInput(event.target.value)} rows={2} maxLength={4000}
-                  onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendText(); } }}
-                  placeholder="Écrivez une question générale et anonymisée…" aria-label="Votre message"
-                  className="max-h-36 min-h-[52px] flex-1 resize-y rounded-xl border-slate-300 text-sm focus:border-teal-600 focus:ring-teal-600" />
+                <div className="min-w-0 flex-1">
+                  <textarea value={input} onChange={(event) => setInput(event.target.value)} rows={2} maxLength={4000}
+                    onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendText(); } }}
+                    placeholder="Écrivez une question générale et anonymisée…" aria-label="Votre message"
+                    className="max-h-36 min-h-[52px] w-full resize-y rounded-xl border-slate-300 text-sm focus:border-teal-600 focus:ring-teal-600" />
+                  <label className="mt-2 flex cursor-pointer items-start gap-2 text-[11px] leading-4 text-slate-500">
+                    <input type="checkbox" checked={anonymizedConfirmed} onChange={(event) => setAnonymizedConfirmed(event.target.checked)}
+                      className="mt-0.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600" />
+                    <span>Je confirme que ce message ne contient aucun nom, adresse, téléphone, date de naissance ni numéro de dossier identifiable.</span>
+                  </label>
+                </div>
                 <button type="submit" disabled={!input.trim() || busy || !online} aria-label="Envoyer le message"
                   className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-teal-700 text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300"><FiSend size={18} /></button>
               </form>
