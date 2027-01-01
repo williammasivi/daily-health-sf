@@ -12,7 +12,6 @@ const STARTERS = [
   "Explique-moi simplement un terme médical.",
   "Comment comprendre un résultat d'examen ?",
   "Quelles mesures générales de prévention connaître ?",
-  "Aide-moi à préparer un brouillon pour une équipe de santé.",
 ];
 
 function authHeaders() {
@@ -36,6 +35,7 @@ export default function DailyHealthAI() {
   const [conversationId, setConversationId] = useState("");
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
+  const [mode, setMode] = useState("general");
   const [anonymizedConfirmed, setAnonymizedConfirmed] = useState(false);
   const [consent, setConsent] = useState(false);
   const [consentBusy, setConsentBusy] = useState(false);
@@ -57,6 +57,7 @@ export default function DailyHealthAI() {
     [facilities, facilityId],
   );
   const canInvite = ["OWNER", "ADMIN"].includes(activeFacility?.role);
+  const canUseTeamDraft = Boolean(facilityId && activeFacility && activeFacility.role !== "VIEWER");
 
   useEffect(() => {
     const updateOnline = () => setOnline(navigator.onLine);
@@ -208,7 +209,7 @@ export default function DailyHealthAI() {
     }
   }
 
-  async function sendText(value = input) {
+  async function sendText(value = input, messageMode = mode) {
     const text = value.trim();
     if (!text || busy || !online) return;
     setError("");
@@ -240,7 +241,7 @@ export default function DailyHealthAI() {
       const response = await fetch(`${API}/api/ai/conversations/${encodeURIComponent(activeConversationId)}/messages`, {
         method: "POST",
         headers: { ...authHeaders(), "Content-Type": "application/json", Accept: "text/event-stream" },
-        body: JSON.stringify({ text, confirmAnonymized: confirmedForThisMessage }),
+        body: JSON.stringify({ text, confirmAnonymized: confirmedForThisMessage, mode: messageMode }),
         signal: abortController.signal,
       });
 
@@ -447,7 +448,20 @@ export default function DailyHealthAI() {
               {notice && <div role="status" className="mx-4 mb-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 sm:mx-6">{notice}</div>}
               {!online && <div className="mx-4 mb-3 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs text-slate-600 sm:mx-6">Connexion interrompue. Vos conversations déjà chargées restent visibles. Reconnectez-vous pour envoyer un message.</div>}
 
-              <form onSubmit={(event) => { event.preventDefault(); sendText(); }} className="flex items-end gap-2 border-t border-slate-200 bg-white p-3 sm:p-5">
+              <form onSubmit={(event) => { event.preventDefault(); sendText(); }} className="border-t border-slate-200 bg-white p-3 sm:p-5">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={() => setMode("general")}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold ${mode === "general" ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
+                    Information santé
+                  </button>
+                  <button type="button" disabled={!canUseTeamDraft} onClick={() => setMode("team_draft")}
+                    title={!facilityId ? "Sélectionnez d'abord un établissement" : "Préparer un brouillon à valider"}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold ${mode === "team_draft" ? "bg-amber-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"} disabled:cursor-not-allowed disabled:opacity-40`}>
+                    Brouillon d'équipe
+                  </button>
+                  {mode === "team_draft" && <span className="text-[11px] font-semibold text-amber-800">Brouillon non validé — validation professionnelle obligatoire</span>}
+                </div>
+                <div className="flex items-end gap-2">
                 <div className="min-w-0 flex-1">
                   <textarea value={input} onChange={(event) => setInput(event.target.value)} rows={2} maxLength={4000}
                     onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendText(); } }}
@@ -459,8 +473,9 @@ export default function DailyHealthAI() {
                     <span>Je confirme que ce message ne contient aucun nom, adresse, téléphone, date de naissance ni numéro de dossier identifiable.</span>
                   </label>
                 </div>
-                <button type="submit" disabled={!input.trim() || busy || !online} aria-label="Envoyer le message"
+                <button type="submit" disabled={!input.trim() || busy || !online || (mode === "team_draft" && !canUseTeamDraft)} aria-label="Envoyer le message"
                   className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-teal-700 text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300"><FiSend size={18} /></button>
+                </div>
               </form>
               <p className="px-4 pb-4 text-center text-[11px] leading-5 text-slate-400 sm:px-6">En cas de douleur thoracique, difficulté respiratoire, perte de connaissance, saignement important ou aggravation rapide, contactez immédiatement les secours ou rendez-vous dans un centre de santé.</p>
             </div>
