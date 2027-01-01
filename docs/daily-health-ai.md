@@ -87,7 +87,8 @@ Les conversations sont propres à l'utilisateur. L'appartenance à l'établissem
 - Les journaux ne contiennent ni question ni réponse.
 - Les messages contenant des identifiants courants détectés sont bloqués avant l'appel au modèle.
 - La détection automatique d'identifiants ne peut pas garantir de reconnaître chaque nom, adresse ou donnée sensible. L'utilisateur doit toujours anonymiser manuellement les messages.
-- Un consentement explicite est exigé avant l'envoi d'un message non urgent à Cloudflare. Il peut être retiré.\n- Une confirmation d'anonymisation est également demandée pour chaque message non urgent ; les demandes urgentes sont traitées localement sans fournisseur IA.
+- Un consentement explicite est exigé avant l'envoi d'un message non urgent à Cloudflare. Il peut être retiré.
+- Une confirmation d'anonymisation est également demandée pour chaque message non urgent ; les demandes urgentes sont traitées localement sans fournisseur IA.
 - Les situations détectées comme urgentes sont orientées localement sans appel au modèle.
 - Le système ne diagnostique pas, ne prescrit pas et ne propose pas de posologie.
 - Les résumés et brouillons destinés aux équipes doivent être validés par un professionnel habilité avant toute utilisation clinique.
