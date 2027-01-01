@@ -46,7 +46,7 @@ export default function LoginForm() {
       });
       saveSession(response.data.data);
     } catch (err) {
-      setError(err.response?.data?.message || (!err.response ? "Le serveur est momentanément injoignable. Vérifiez votre connexion puis réessayez." : "Connexion impossible. Vérifiez vos informations et réessayez."));
+      setError(err.response?.data?.message || (err.response ? `Le serveur a répondu avec une erreur (${err.response.status}). Vérifiez le service de connexion.` : `Connexion impossible (${err.code || "erreur réseau"}). Vérifiez votre connexion puis réessayez.`));
     } finally {
       setLoading(false);
     }
