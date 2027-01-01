@@ -274,7 +274,7 @@ export default class AIController {
       if (access.error) return res.status(403).json({ message: "Accès refusé à cette conversation." });
       if (access.conversation.facilityId) {
         const membership = await getFacilityMembership(access.conversation.facilityId, req.auth.userId);
-        if (!membership || !WRITABLE_ROLES.has(membership.role)) {
+        if (!membership || !canWriteInFacility(membership.role)) {
           return res.status(403).json({ message: "Votre rôle ne permet pas d'utiliser l'assistant dans cet établissement." });
         }
       }
