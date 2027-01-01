@@ -302,6 +302,15 @@ export default class AIController {
       await writeAccessLog({ userId, facilityId, conversationId, action: "identifier_blocked", status: "blocked" });
       return res.status(422).json({ message: IDENTIFIER_WARNING, code: "IDENTIFIERS_DETECTED" });
     }
+    if (isDiagnosisOrPrescriptionRequest(parsed.text)) {
+      await saveMessage(conversationId, "USER", parsed.text);
+      await saveMessage(conversationId, "ASSISTANT", NON_CLINICAL_REFUSAL);
+      await writeAccessLog({ userId, facilityId, conversationId, action: "clinical_request_blocked", status: "local_only" });
+      startEventStream(res);
+      sendEvent(res, { text: NON_CLINICAL_REFUSAL });
+      sendEvent(res, { done: true, restricted: true });
+      return res.end();
+    }
     if (req.body?.confirmAnonymized !== true) {
       return res.status(428).json({
         message: "Confirmez que ce message ne contient aucune donnée permettant d'identifier une personne.",
