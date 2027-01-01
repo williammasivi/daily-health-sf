@@ -6,7 +6,9 @@ import {
   normalizeHealthText,
   URGENT_RESPONSE,
   IDENTIFIER_WARNING,
-  HEALTH_ASSISTANT_INSTRUCTIONS,\n  isDiagnosisOrPrescriptionRequest,\n  NON_CLINICAL_REFUSAL,
+  HEALTH_ASSISTANT_INSTRUCTIONS,
+  isDiagnosisOrPrescriptionRequest,
+  NON_CLINICAL_REFUSAL,
 } from "./ai-safety.js";
 
 test("normalise les accents et la casse en français", () => {
