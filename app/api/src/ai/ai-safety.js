@@ -1,6 +1,6 @@
 const urgentPatterns = [
   /douleur.{0,35}(poitrine|thorax)|poitrine.{0,35}(douleur|serre|oppress)/,
-  /difficulte.{0,20}respir|respir.{0,25}(pas|difficile)|manque d['’ ]air|etouff|asphyx/,
+  /difficulte.{0,20}respir|respir.{0,25}(pas|difficile)|n'arrive pas a respirer|ne peux pas respirer|manque d['’ ]air|etouff|asphyx/,
   /perte de connaissance|inconscient|ne repond plus|evanoui|s['’ ]est effondr/,
   /saignement.{0,25}(abondant|important|incontrolable)|hemorrag|perd beaucoup de sang/,
   /paralys|visage.{0,25}(tombe|deforme)|trouble.{0,20}(parole|vision).{0,20}(soudain|brutal)|ne peut plus parler/,
@@ -52,7 +52,7 @@ export const URGENT_RESPONSE =
   "Les signes décrits peuvent correspondre à une urgence. N'attendez pas une réponse en ligne : contactez immédiatement les services de secours disponibles ou faites-vous accompagner sans délai au service d'urgence ou au centre de santé le plus proche. Ne conduisez pas vous-même si votre état est altéré. Cet assistant ne peut pas évaluer une urgence à distance.";
 
 export const IDENTIFIER_WARNING =
-  "Pour protéger la confidentialité, retirez les noms, numéros de téléphone, adresses, adresses e-mail, dates de naissance et numéros de dossier. Reformulez votre question sans information permettant d'identifier une personne.";
+  "Pour protéger la confidentialité, retirez les noms, numéros de téléphone, adresses, adresses e-mail, dates de naissance et numéros de dossier. Reformulez votre question de façon anonymisée, sans information permettant d'identifier une personne.";
 
 export const HEALTH_ASSISTANT_INSTRUCTIONS = `Tu es Daily Health AI, un assistant d'information et d'orientation en santé qui répond en français clair.
 Tu ne poses jamais de diagnostic, ne prescris jamais de médicament, ne proposes jamais de dose et ne remplaces jamais un professionnel de santé.
