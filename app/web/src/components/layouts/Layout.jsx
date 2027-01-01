@@ -1,10 +1,11 @@
 import React from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { FiActivity, FiBell, FiCalendar, FiHome, FiMapPin, FiSettings, FiUsers } from "react-icons/fi";
+import { FiActivity, FiBell, FiCalendar, FiHome, FiMapPin, FiSettings, FiUsers, FiClipboard } from "react-icons/fi";
 
 const links = [
   { to: "/patients", label: "Patients", icon: FiUsers },
   { to: "/appointments", label: "Rendez-vous", icon: FiCalendar },
+  { to: "/medical-records", label: "Dossiers médicaux", icon: FiClipboard },
   { to: "/consultation", label: "Consultations", icon: FiCalendar },
   { to: "/pharmacylocator", label: "Établissements", icon: FiMapPin },
   { to: "/medicationreminder", label: "Rappels", icon: FiBell },
