@@ -13,6 +13,8 @@ import healthFacilityRouter from "./routes/healthFacility.routes.js";
 import appointmentRouter from "./routes/appointment.routes.js";
 import medicalRecordRouter from "./routes/medicalRecord.routes.js";
 import pushRouter from "./routes/push.routes.js";
+import searchRouter from "./routes/search.routes.js";
+import notificationRouter from "./routes/notification.routes.js";
 
 const app = express();
 
@@ -46,6 +48,8 @@ app.use("/", healthFacilityRouter);
 app.use("/", appointmentRouter);
 app.use("/", medicalRecordRouter);
 app.use("/", pushRouter);
+app.use("/", searchRouter);
+app.use("/", notificationRouter);
 app.use("*", notFound);
 
 export default app;
