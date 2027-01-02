@@ -19,7 +19,6 @@ import RegisterPage from "./pages/RegisterPage";
 import Settings from "./pages/Settings";
 import "./css/index.css";
 import "./css/auth.css";
-import Test from "./components/ui/Test";
 
 const router = createBrowserRouter([
   {
@@ -36,7 +35,6 @@ const router = createBrowserRouter([
       { path: "consultation", element: <Consultation /> },
       { path: "settings", element: <Settings /> },
       { path: "contacts", element: <Contact /> },
-      { path: "test", element: <Test /> },
     ],
   },
   {
