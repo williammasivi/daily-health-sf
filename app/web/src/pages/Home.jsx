@@ -143,30 +143,28 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [apiBase, authHeaders]);
 
-  useEffect(() => {
-    if (!searchOpen || query.trim().length < 2) {
+  const runSearch = async (event) => {
+    event?.preventDefault();
+    const searchTerm = query.trim();
+    if (searchTerm.length < 2) {
       setSearchResults([]);
-      setSearchError('');
-      setSearchLoading(false);
-      return undefined;
+      setSearchError("Saisissez au moins 2 caractères.");
+      return;
     }
-    let cancelled = false;
-    const timer = setTimeout(async () => {
-      setSearchLoading(true);
-      setSearchError('');
-      try {
-        const response = await axios.get(`${apiBase}/api/search`, {
-          params: { q: query.trim() }, headers: authHeaders(), timeout: 15000,
-        });
-        if (!cancelled) setSearchResults(Array.isArray(response.data?.results) ? response.data.results : []);
-      } catch (error) {
-        if (!cancelled) setSearchError(error.response?.data?.message || "La recherche est momentanément indisponible.");
-      } finally {
-        if (!cancelled) setSearchLoading(false);
-      }
-    }, 300);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [query, searchOpen, apiBase, authHeaders]);
+    setSearchLoading(true);
+    setSearchError("");
+    try {
+      const response = await axios.get(`${apiBase}/api/search`, {
+        params: { q: searchTerm }, headers: authHeaders(), timeout: 20000,
+      });
+      setSearchResults(Array.isArray(response.data?.results) ? response.data.results : []);
+    } catch (error) {
+      setSearchError(error.response?.data?.message || "La recherche est momentanément indisponible.");
+      setSearchResults([]);
+    } finally {
+      setSearchLoading(false);
+    }
+  };
 
   const openNotifications = async () => {
     setNotificationOpen(value => !value);
@@ -252,8 +250,14 @@ export default function Home() {
               <button className="dh-icon-btn dh-search-toggle" type="button" aria-label="Ouvrir la recherche" aria-expanded={searchOpen} onClick={() => { setSearchOpen(value => !value); setNotificationOpen(false); setProfileOpen(false); }}><FiSearch /></button>
               {searchOpen && <div className="dh-popover dh-search-popover">
                 <label className="dh-popover-label" htmlFor="workspace-search">Rechercher dans votre espace</label>
-                <input id="workspace-search" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Patient, rendez-vous, dossier..." />
-                {query.trim().length < 2 ? <p className="dh-popover-hint">Saisissez au moins 2 caractères.</p> : searchLoading ? <p className="dh-popover-state">Recherche en cours…</p> : searchError ? <p className="dh-popover-error" role="alert">{searchError}</p> : searchResults.length === 0 ? <p className="dh-popover-state">Aucun résultat trouvé.</p> : <ul className="dh-search-results">{searchResults.map(item => <li key={item.type + item.id}><Link to={item.href} onClick={() => { setSearchOpen(false); setQuery(''); }}><strong>{item.title}</strong><span>{item.subtitle}</span></Link></li>)}</ul>}
+                <form className="dh-global-search-form" onSubmit={runSearch}>
+                  <input id="workspace-search" autoFocus value={query} onChange={event => setQuery(event.target.value)} placeholder="Patient, médicament, hôpital, rendez-vous..." />
+                  <button type="submit" disabled={searchLoading || query.trim().length < 2}><FiSearch /> Rechercher</button>
+                </form>
+                {searchLoading ? <p className="dh-popover-state">Recherche dans toute l’application…</p> : searchError ? <p className="dh-popover-error" role="alert">{searchError}</p> : searchResults.length === 0 ? <p className="dh-popover-state">{query.trim().length < 2 ? "Saisissez au moins 2 caractères, puis appuyez sur Rechercher." : "Aucun résultat trouvé dans les rubriques accessibles."}</p> : <>
+                  <p className="dh-popover-hint">{searchResults.length} résultat(s) trouvé(s) dans l’application</p>
+                  <ul className="dh-search-results">{searchResults.map(item => <li key={item.type + item.id}><Link to={item.href} onClick={() => { setSearchOpen(false); setQuery(''); }}><strong>{item.title}</strong><span>{item.subtitle}</span></Link></li>)}</ul>
+                </>}
               </div>}
             </div>
             <div className="dh-notification-wrap">
