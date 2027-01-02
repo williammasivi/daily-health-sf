@@ -14,6 +14,7 @@ import Appointments from "./pages/Appointments";
 import MedicalRecords from "./pages/MedicalRecords";
 import PharmacyLocator from "./pages/PharmacyLocator";
 import MedicationReminder from "./pages/MedicationReminder";
+import DailyHealthAI from "./pages/DailyHealthAI";
 import RegisterPage from "./pages/RegisterPage";
 import Settings from "./pages/Settings";
 import "./css/index.css";
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
       { path: "medical-records", element: <MedicalRecords /> },
       { path: "pharmacylocator", element: <PharmacyLocator /> },
       { path: "medicationreminder", element: <MedicationReminder /> },
+      { path: "daily-health-ai", element: <DailyHealthAI /> },
       { path: "consultation", element: <Consultation /> },
       { path: "settings", element: <Settings /> },
       { path: "contacts", element: <Contact /> },
