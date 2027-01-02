@@ -64,6 +64,7 @@ export default class AppointmentController {
         data: { ...parsed.data, ownerId: req.auth.userId },
         include: { patient: { select: { patientId: true, fullName: true, phone: true } } },
       });
+      await client.notification.create({ data: { ownerId: req.auth.userId, title: "Rendez-vous enregistré", body: appointment.title + " · " + new Date(appointment.startsAt).toLocaleString("fr-FR"), type: "appointment", href: "/appointments" } }).catch((error) => console.error("Appointment notification creation failed:", error));
       return res.status(201).json({ message: "Rendez-vous enregistré.", appointment });
     } catch (error) {
       console.error("Appointment creation failed:", error);

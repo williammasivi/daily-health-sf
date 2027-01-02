@@ -44,6 +44,7 @@ model User {
   healthFacilities HealthFacility[]
   appointments     Appointment[]
   medicalRecords   MedicalRecord[]
+  notifications    Notification[]
 
   @@map("user")
 }
@@ -199,4 +200,20 @@ model NotificationDelivery {
 
   @@unique([horaireId, deliveryDate])
   @@map("notification_deliveries")
+}
+
+model Notification {
+  notificationId String   @id @default(uuid()) @map("notification_id")
+  ownerId        String   @map("owner_id")
+  title          String   @db.VarChar(160)
+  body           String   @db.VarChar(500)
+  type           String   @db.VarChar(40)
+  href           String   @db.VarChar(240)
+  readAt         DateTime? @map("read_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  owner          User     @relation(fields: [ownerId], references: [userId], onDelete: Cascade)
+
+  @@index([ownerId, createdAt])
+  @@index([ownerId, readAt])
+  @@map("notifications")
 }
