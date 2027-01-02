@@ -1,0 +1,57 @@
+name: Daily Health AI validation
+
+on:
+  push:
+    branches:
+      - feature/daily-health-ai-secure-chat
+    paths:
+      - "app/api/**"
+      - "app/web/**"
+      - ".github/workflows/daily-health-ai-validation.yml"
+  pull_request:
+    paths:
+      - "app/api/**"
+      - "app/web/**"
+      - ".github/workflows/daily-health-ai-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/api/package-lock.json
+      - run: npm install --no-audit --no-fund
+      - name: Validate Prisma schema
+        run: npx prisma validate
+        env:
+          DATABASE_URL: postgresql://test:test@127.0.0.1:5432/daily_health_test?schema=public
+      - name: Check backend JavaScript syntax
+        run: find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Run backend tests (synthetic data only)
+        run: npm test
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+      - run: npm install --no-audit --no-fund
+      - name: Build Vite frontend
+        run: npm run build

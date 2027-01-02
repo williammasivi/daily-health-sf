@@ -81,8 +81,12 @@ export default class HealthFacilityController {
  static async create(req,res){
   const parsed=validate(req.body);if(parsed.error)return res.status(400).json({message:parsed.error});
   try{
-   const facility=await client.healthFacility.create({data:{...parsed.data,createdBy:req.auth.userId},select:{facilityId:true,name:true,type:true,city:true,verification:true}});
-   return res.status(201).json({message:"Proposition enregistrée. Elle sera visible publiquement après vérification.",facility});
+   const facility=await client.$transaction(async (tx) => {
+    const created=await tx.healthFacility.create({data:{...parsed.data,createdBy:req.auth.userId},select:{facilityId:true,name:true,type:true,city:true,verification:true}});
+    await tx.facilityMember.create({data:{facilityId:created.facilityId,userId:req.auth.userId,role:"OWNER"}});
+    return created;
+   });
+   return res.status(201).json({message:"Proposition enregistrée. Vous êtes propriétaire de cet espace d'établissement. Elle sera visible publiquement après vérification.",facility});
   }catch(error){console.error("Health facility creation failed:",error);return res.status(503).json({message:"L'enregistrement a échoué. Réessayez."});}
  }
 }
