@@ -10,13 +10,15 @@ const nav = [
   { label: 'Dossiers médicaux', icon: FiClipboard, href: '/medical-records' },
   { label: 'Consultations', icon: FiCalendar, href: '/consultation' },
   { label: 'Daily Health AI', icon: FiActivity, href: '/daily-health-ai' },
+  { label: 'Orientation santé', icon: FiHeart, href: '/daily-health-orientation' },
   { label: 'Établissements', icon: FiMapPin, href: '/pharmacylocator' },
   { label: 'Rappels médicaments', icon: FiBell, href: '/medicationreminder' },
   { label: 'Paramètres', icon: FiSettings, href: '/settings' },
 ];
 
 const modules = [
-  { title: 'Assistant Daily Health AI', desc: 'Obtenir une première orientation santé et trouver le bon service, sans remplacer un professionnel.', icon: FiActivity, tone: 'teal', tag: 'Orientation guidée', href: '/daily-health-ai' },
+  { title: 'Assistant Daily Health AI', desc: 'Conversation sécurisée pour obtenir des informations générales et préparer des brouillons à valider.', icon: FiActivity, tone: 'teal', tag: 'Assistant sécurisé', href: '/daily-health-ai' },
+  { title: 'Orientation santé', desc: 'Décrire des symptômes pour recevoir une orientation initiale et trouver un établissement de santé.', icon: FiHeart, tone: 'teal', tag: 'Orientation guidée', href: '/daily-health-orientation' },
   { title: 'Gestion des patients', desc: 'Enregistrer et consulter les fiches administratives de vos patients.', icon: FiUsers, tone: 'blue', tag: 'Disponible', href: '/patients' },
   { title: 'Rendez-vous', desc: 'Créer, consulter et organiser les rendez-vous des patients.', icon: FiCalendar, tone: 'teal', tag: 'Disponible', href: '/appointments' },
   { title: 'Dossiers médicaux', desc: 'Consulter et gérer les comptes rendus et informations cliniques des patients.', icon: FiClipboard, tone: 'violet', tag: 'Disponible', href: '/medical-records' },
