@@ -20,7 +20,7 @@ export default function LoginForm() {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const apiUrl = () => mainConfig.BACKEND_URL.replace(/\/$/, "");
+  const apiUrl = () => (mainConfig.AUTH_API_URL || mainConfig.BACKEND_URL).replace(/\/$/, "");
 
   const saveSession = (data) => {
     if (!data?.accessToken || !data?.userId) {
@@ -46,11 +46,13 @@ export default function LoginForm() {
       });
       saveSession(response.data.data);
     } catch (err) {
-      setError(err.response?.data?.message || err.message || "Connexion impossible. Vérifiez vos informations et réessayez.");
+      setError(err.response?.data?.message || (err.response ? `Le serveur a répondu avec une erreur (${err.response.status}). Vérifiez le service de connexion.` : `Connexion impossible (${err.code || "erreur réseau"}). Vérifiez votre connexion puis réessayez.`));
     } finally {
       setLoading(false);
     }
   };
+
+  const retryPasswordLogin = () => onPasswordLogin({ preventDefault() {} });
 
   const requestCode = async (event) => {
     event.preventDefault();
@@ -168,6 +170,7 @@ export default function LoginForm() {
                 </button>
               </div>
               {error && <div className="auth-error" role="alert">{error}</div>}
+              {error && <button className="auth-back" type="button" onClick={retryPasswordLogin} disabled={loading}>Réessayer</button>}
               <button className="auth-submit" type="submit" disabled={loading}>
                 {loading ? "Connexion…" : "Se connecter"} {!loading && <FiArrowRight />}
               </button>
