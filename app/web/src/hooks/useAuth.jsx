@@ -9,40 +9,62 @@ export default function useAuth() {
     const token = localStorage.getItem("token");
     if (!token) {
       setStatus("signed-out");
-      return;
+      return undefined;
     }
 
     let active = true;
+
     const validate = async () => {
+      const apiBase = (mainConfig.AUTH_API_URL || "/api").replace(/\/$/, "");
       try {
-        const baseUrl = mainConfig.BACKEND_URL.replace(/\/$/, "");
         const response = await axios.post(
-          `${baseUrl}/auth/validate-token`,
+          `${apiBase}/auth/validate-token`,
           {},
-          { headers: { Authorization: `Bearer ${token}` } }
+          {
+            headers: { Authorization: `Bearer ${token}` },
+            timeout: 15000,
+          }
         );
+
         if (!active) return;
-        if (response.data.valid) {
+
+        if (response.data?.valid && response.data?.user?.userId) {
           const user = response.data.user;
           localStorage.setItem("id", user.userId);
-          localStorage.setItem("userName", user.userName);
-          localStorage.setItem("userEmail", user.userEmail);
+          localStorage.setItem("userName", user.userName || "");
+          localStorage.setItem("userEmail", user.userEmail || "");
+          if (user.role) localStorage.setItem("userRole", user.role);
           setStatus("signed-in");
-        } else {
-          throw new Error("Invalid session");
+          return;
         }
-      } catch {
-        if (!active) return;
+
+        // Only a confirmed invalid session should remove a saved token.
         localStorage.removeItem("token");
         localStorage.removeItem("id");
         localStorage.removeItem("userName");
         localStorage.removeItem("userEmail");
+        localStorage.removeItem("userRole");
+        setStatus("signed-out");
+      } catch (error) {
+        if (!active) return;
+
+        // Keep the user's session during temporary network/server failures.
+        // Remove it only when the API explicitly rejects the token.
+        if (error.response?.status === 401 || error.response?.status === 403) {
+          localStorage.removeItem("token");
+          localStorage.removeItem("id");
+          localStorage.removeItem("userName");
+          localStorage.removeItem("userEmail");
+          localStorage.removeItem("userRole");
+        }
         setStatus("signed-out");
       }
     };
 
     validate();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   return status;
